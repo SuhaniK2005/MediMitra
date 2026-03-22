@@ -5,9 +5,9 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { RootStackParamList } from '../navigation/AppNavigator';
-import { COLORS, FONTS, SIZES } from '../constants/colors';
-import { MEDICINES } from '../constants/mockData';
+import { RootStackParamList } from '../../navigation/AppNavigator';
+import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { MEDICINES } from '../../constants/mockData';
 
 type Route = RouteProp<RootStackParamList, 'SetReminder'>;
 type Frequency = 'Once' | 'Twice' | 'Thrice';
@@ -55,7 +55,6 @@ export default function SetReminderScreen() {
       </View>
 
       <ScrollView contentContainerStyle={{ padding: SIZES.padding, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
-        {/* Medicine selector */}
         <Text style={styles.label}>💊 Select Medicine</Text>
         {MEDICINES.map((med) => (
           <TouchableOpacity
@@ -71,7 +70,6 @@ export default function SetReminderScreen() {
           </TouchableOpacity>
         ))}
 
-        {/* Time picker (simplified clock UI) */}
         <Text style={styles.label}>🕐 Select Time</Text>
         <View style={styles.timePicker}>
           <View style={styles.timeUnit}>
@@ -95,7 +93,6 @@ export default function SetReminderScreen() {
           </View>
         </View>
 
-        {/* Frequency */}
         <Text style={styles.label}>📅 How many times?</Text>
         <View style={styles.chipsRow}>
           {(['Once', 'Twice', 'Thrice'] as Frequency[]).map((f) => (
@@ -109,7 +106,6 @@ export default function SetReminderScreen() {
           ))}
         </View>
 
-        {/* Food instruction */}
         <Text style={styles.label}>🍽️ With Food</Text>
         <View style={styles.chipsRow}>
           {(['After Food', 'Before Food'] as FoodInstruction[]).map((f) => (
@@ -123,7 +119,6 @@ export default function SetReminderScreen() {
           ))}
         </View>
 
-        {/* Tablets stepper */}
         <Text style={styles.label}>💊 Tablets per Dose</Text>
         <View style={styles.stepper}>
           <TouchableOpacity style={styles.stepBtn} onPress={() => setTablets(Math.max(1, tablets - 1))}>
@@ -148,7 +143,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center',
     padding: SIZES.padding, paddingTop: 16,
-    backgroundColor: COLORS.primary, // Changed background to primary
+    backgroundColor: COLORS.primary,
   },
   backBtn: {
     width: 40, height: 40, borderRadius: 20,
@@ -157,7 +152,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   headerTitle: { fontFamily: FONTS.bold, fontSize: SIZES.xl, color: COLORS.white },
-  headerSub: { fontFamily: FONTS.regular, fontSize: SIZES.xs, color: COLORS.white, textAlign: 'left' }, // Adjusted color and alignment
+  headerSub: { fontFamily: FONTS.regular, fontSize: SIZES.xs, color: COLORS.white, textAlign: 'left' },
   label: { fontFamily: FONTS.semiBold, fontSize: SIZES.sm, color: COLORS.dark, marginBottom: 10, marginTop: 20 },
   medOption: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.white,
@@ -201,7 +196,6 @@ const styles = StyleSheet.create({
     shadowColor: COLORS.primary, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 12, elevation: 6,
   },
   saveBtnText: { fontFamily: FONTS.bold, fontSize: SIZES.base, color: COLORS.white },
-  // Success
   successContainer: { flex: 1, backgroundColor: COLORS.white, alignItems: 'center', justifyContent: 'center', padding: 32 },
   successTitle: { fontFamily: FONTS.bold, fontSize: SIZES.xxl, color: COLORS.primary, textAlign: 'center', marginTop: 16, marginBottom: 8 },
   successSub: { fontFamily: FONTS.regular, fontSize: SIZES.base, color: COLORS.grey, textAlign: 'center', marginBottom: 28 },

@@ -1,11 +1,11 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS, FONTS, SIZES } from '../constants/colors';
-import { RECENT_SCANS } from '../constants/mockData';
+import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { RECENT_SCANS } from '../../constants/mockData';
 import { useNavigation } from '@react-navigation/native';
 
-export default function HistoryScreen() {
+export default function AlertHistoryScreen() {
   const navigation = useNavigation();
   return (
     <SafeAreaView style={styles.safeArea}>

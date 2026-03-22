@@ -6,14 +6,14 @@ import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { LinearGradient } from 'expo-linear-gradient';
-import { RootStackParamList } from '../navigation/AppNavigator';
-import { COLORS, FONTS, SIZES } from '../constants/colors';
-import { RECENT_SCANS } from '../constants/mockData';
+import { RootStackParamList } from '../../navigation/AppNavigator';
+import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { RECENT_SCANS } from '../../constants/mockData';
 
 const { width } = Dimensions.get('window');
 type Nav = StackNavigationProp<RootStackParamList, 'ShopkeeperDashboard'>;
 
-export default function ShopkeeperDashboard() {
+export default function HomeScreen() {
   const navigation = useNavigation<Nav>();
   const today = new Date().toLocaleDateString('en-US', { 
     weekday: 'long', 

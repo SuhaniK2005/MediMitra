@@ -4,8 +4,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { RootStackParamList } from '../navigation/AppNavigator';
-import { COLORS, FONTS, SIZES } from '../constants/colors';
+import { RootStackParamList } from '../../navigation/AppNavigator';
+import { COLORS, FONTS, SIZES } from '../../constants/colors';
 
 const { width } = Dimensions.get('window');
 

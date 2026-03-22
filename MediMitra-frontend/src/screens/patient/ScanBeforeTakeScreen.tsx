@@ -6,9 +6,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS, FONTS, SIZES } from '../constants/colors';
+import { COLORS, FONTS, SIZES } from '../../constants/colors';
 
-export default function PrescriptionUploadScreen() {
+export default function ScanBeforeTakeScreen() {
   const navigation = useNavigation();
   const [phone, setPhone] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -142,13 +142,11 @@ const styles = StyleSheet.create({
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 15, marginVertical: 10 },
   line: { flex: 1, height: 1, backgroundColor: COLORS.lightGrey },
   orTxt: { fontFamily: FONTS.bold, fontSize: 14, color: COLORS.grey },
-  // Extracting View
   extractingView: { flex: 1, alignItems: 'center', paddingTop: 60 },
   extractIcon: { width: 120, height: 120, borderRadius: 60, backgroundColor: COLORS.tealLight, alignItems: 'center', justifyContent: 'center', marginBottom: 30 },
   extractTitle: { fontFamily: FONTS.bold, fontSize: 24, color: COLORS.dark },
   extractSub: { fontFamily: FONTS.medium, fontSize: 15, color: COLORS.grey, textAlign: 'center', paddingHorizontal: 40, marginTop: 10 },
   loadingBar: { width: '80%', height: 10, backgroundColor: COLORS.lightGrey, borderRadius: 5, marginTop: 40, overflow: 'hidden' },
-  // List View
   successBadge: { alignSelf: 'flex-start', backgroundColor: COLORS.successBg, paddingHorizontal: 15, paddingVertical: 8, borderRadius: 20, marginBottom: 20 },
   successBadgeTxt: { color: COLORS.success, fontFamily: FONTS.bold, fontSize: 14 },
   medItem: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.white, padding: 20, borderRadius: 20, marginBottom: 15, elevation: 2 },

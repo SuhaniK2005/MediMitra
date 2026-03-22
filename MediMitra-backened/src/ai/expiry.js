@@ -1,5 +1,5 @@
 /**
- * batchLookup.js
+ * ai/expiry.js
  * Given a batch number string (e.g. "BT-2024-06-A"),
  * extracts or estimates an expiry date.
  *

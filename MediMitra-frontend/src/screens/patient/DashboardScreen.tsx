@@ -7,9 +7,9 @@ import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { RootStackParamList } from '../navigation/AppNavigator';
-import { COLORS, FONTS, SIZES } from '../constants/colors';
-import { MEDICINES } from '../constants/mockData';
+import { RootStackParamList } from '../../navigation/AppNavigator';
+import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { MEDICINES } from '../../constants/mockData';
 
 type Nav = StackNavigationProp<RootStackParamList, 'PatientDashboard'>;
 
@@ -18,7 +18,7 @@ const statusBg = { valid: COLORS.successBg, warning: COLORS.warningBg, expired: 
 const doseEmoji: Record<string, string> = { morning: 'Morning 8:00', afternoon: 'Afternoon 1:00', night: 'Night 9:00' };
 const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
-export default function PatientDashboard() {
+export default function DashboardScreen() {
   const navigation = useNavigation<Nav>();
   const dosesDone = 3;
   const dosesTotal = 5;
@@ -111,8 +111,6 @@ export default function PatientDashboard() {
           </View>
         ))}
 
-
-
         <View style={{ height: 24 }} />
       </ScrollView>
 
@@ -199,7 +197,6 @@ const styles = StyleSheet.create({
   doseChipText: { fontFamily: FONTS.medium, fontSize: SIZES.xs, color: COLORS.primaryDark },
   stockRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: COLORS.lightGrey, paddingTop: 12 },
   stockText: { fontFamily: FONTS.medium, fontSize: SIZES.xs, color: COLORS.grey },
-
   voiceFAB: {
     position: 'absolute', bottom: 90, right: 20, width: 64, height: 64, borderRadius: 32,
     backgroundColor: COLORS.primaryDark, alignItems: 'center', justifyContent: 'center',

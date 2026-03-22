@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import { COLORS, FONTS, SIZES } from '../constants/colors';
+import { COLORS, FONTS, SIZES } from '../../constants/colors';
 
 export default function ProfileScreen() {
   const navigation = useNavigation();

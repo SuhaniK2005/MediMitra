@@ -3,25 +3,35 @@ import { Text } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import SplashScreen from '../screens/SplashScreen';
-import RoleSelectScreen from '../screens/RoleSelectScreen';
-import LoginScreen from '../screens/LoginScreen';
-import ShopkeeperDashboard from '../screens/ShopkeeperDashboard';
-import ScanScreen from '../screens/ScanScreen';
-import ScanResultScreen from '../screens/ScanResultScreen';
-import PushToPatientScreen from '../screens/PushToPatientScreen';
-import PatientDashboard from '../screens/PatientDashboard';
-import DoseTrackerScreen from '../screens/DoseTrackerScreen';
-import GuardianDashboard from '../screens/GuardianDashboard';
-import SetReminderScreen from '../screens/SetReminderScreen';
-import PrescriptionUploadScreen from '../screens/PrescriptionUploadScreen';
-import HistoryScreen from '../screens/HistoryScreen';
-import ProfileScreen from '../screens/ProfileScreen';
+
+// Common screens
+import SplashScreen from '../screens/common/SplashScreen';
+import RegisterScreen from '../screens/common/RegisterScreen';
+import LoginScreen from '../screens/common/LoginScreen';
+import ProfileScreen from '../screens/common/ProfileScreen';
+
+// Shopkeeper screens
+import HomeScreen from '../screens/shopkeeper/HomeScreen';
+import ScanScreen from '../screens/shopkeeper/ScanScreen';
+import ScanResultScreen from '../screens/shopkeeper/ScanResultScreen';
+import PushToPatientScreen from '../screens/shopkeeper/PushToPatientScreen';
+
+// Patient screens
+import DashboardScreen from '../screens/patient/DashboardScreen';
+import DoseTrackerScreen from '../screens/patient/DoseTrackerScreen';
+import ScanBeforeTakeScreen from '../screens/patient/ScanBeforeTakeScreen';
+
+// Guardian screens
+import GuardianDashboard from '../screens/guardian/DashboardScreen';
+import SetReminderScreen from '../screens/guardian/SetReminderScreen';
+import AlertHistoryScreen from '../screens/guardian/AlertHistoryScreen';
+
 import { Role } from '../constants/mockData';
 
 export type RootStackParamList = {
   Splash: undefined;
   RoleSelect: undefined;
+  Login: { role: string };
   ShopkeeperTabs: undefined;
   ShopkeeperDashboard: undefined;
   ScanScreen: undefined;
@@ -50,7 +60,7 @@ function ShopkeeperTabNavigator() {
     >
       <Tab.Screen 
         name="Home" 
-        component={ShopkeeperDashboard} 
+        component={HomeScreen} 
         options={{ tabBarIcon: () => <Text style={{ fontSize: 20 }}>🏠</Text> }} 
       />
       <Tab.Screen 
@@ -60,7 +70,7 @@ function ShopkeeperTabNavigator() {
       />
       <Tab.Screen 
         name="History" 
-        component={HistoryScreen} 
+        component={AlertHistoryScreen} 
         options={{ tabBarIcon: () => <Text style={{ fontSize: 20 }}>📜</Text> }} 
       />
       <Tab.Screen 
@@ -77,21 +87,27 @@ export default function AppNavigator() {
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName="Splash">
         <Stack.Screen name="Splash" component={SplashScreen} />
-        <Stack.Screen name="RoleSelect" component={RoleSelectScreen} />
+        <Stack.Screen name="RoleSelect" component={RegisterScreen} />
+        <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="ShopkeeperTabs" component={ShopkeeperTabNavigator} />
         
-        {/* These are kept in the stack for direct navigation/back flow if needed, 
-            though tabs will handle the main navigation for shopkeeper */}
-        <Stack.Screen name="ShopkeeperDashboard" component={ShopkeeperDashboard} />
+        {/* Shopkeeper */}
+        <Stack.Screen name="ShopkeeperDashboard" component={HomeScreen} />
         <Stack.Screen name="ScanScreen" component={ScanScreen} />
         <Stack.Screen name="ScanResult" component={ScanResultScreen} />
         <Stack.Screen name="PushToPatient" component={PushToPatientScreen} />
-        <Stack.Screen name="PatientDashboard" component={PatientDashboard} />
+
+        {/* Patient */}
+        <Stack.Screen name="PatientDashboard" component={DashboardScreen} />
         <Stack.Screen name="DoseTracker" component={DoseTrackerScreen} />
+        <Stack.Screen name="PrescriptionUpload" component={ScanBeforeTakeScreen} />
+
+        {/* Guardian */}
         <Stack.Screen name="GuardianDashboard" component={GuardianDashboard} />
         <Stack.Screen name="SetReminder" component={SetReminderScreen} />
-        <Stack.Screen name="PrescriptionUpload" component={PrescriptionUploadScreen} />
-        <Stack.Screen name="History" component={HistoryScreen} />
+        <Stack.Screen name="History" component={AlertHistoryScreen} />
+
+        {/* Common */}
         <Stack.Screen name="Profile" component={ProfileScreen} />
       </Stack.Navigator>
     </NavigationContainer>

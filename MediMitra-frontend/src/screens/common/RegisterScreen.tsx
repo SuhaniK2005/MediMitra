@@ -6,9 +6,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { RootStackParamList } from '../navigation/AppNavigator';
-import { COLORS, FONTS, SIZES } from '../constants/colors';
-import { Role } from '../constants/mockData';
+import { RootStackParamList } from '../../navigation/AppNavigator';
+import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { Role } from '../../constants/mockData';
 
 type Nav = StackNavigationProp<RootStackParamList, 'RoleSelect'>;
 
@@ -18,14 +18,13 @@ const roles: { id: Role; icon: string; title: string; description: string; scree
   { id: 'guardian', icon: '👨‍👩‍👦', title: 'Guardian', description: 'Monitor patient medicines and alerts', screen: 'GuardianDashboard' },
 ];
 
-export default function RoleSelectScreen() {
+export default function RegisterScreen() {
   const navigation = useNavigation<Nav>();
   
   return (
     <View style={styles.safeArea}>
       <StatusBar style="light" />
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        {/* Logo/Header Section with Gradient */}
         <LinearGradient
           colors={[COLORS.primary, COLORS.primaryDark]}
           style={styles.headerGradient}

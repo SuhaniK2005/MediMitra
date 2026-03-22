@@ -5,7 +5,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS, FONTS, SIZES } from '../constants/colors';
+import { COLORS, FONTS, SIZES } from '../../constants/colors';
 
 type DoseTime = 'Morning' | 'Afternoon' | 'Night';
 type FoodInstruction = 'After Food' | 'Before Food';
@@ -199,7 +199,6 @@ const styles = StyleSheet.create({
   stepCount: { fontFamily: FONTS.bold, fontSize: 24, color: COLORS.dark },
   sendBtn: { backgroundColor: COLORS.primary, height: 65, borderRadius: 32.5, alignItems: 'center', justifyContent: 'center', elevation: 8, shadowOpacity: 0.3, shadowRadius: 15 },
   sendBtnText: { fontFamily: FONTS.bold, fontSize: 18, color: COLORS.white },
-  // Success states
   successContainer: { flex: 1, backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center', padding: 30 },
   successCard: { backgroundColor: COLORS.white, borderRadius: 40, width: '100%', padding: 40, alignItems: 'center' },
   successIcon: { width: 100, height: 100, borderRadius: 50, backgroundColor: COLORS.tealLight, alignItems: 'center', justifyContent: 'center', marginBottom: 25 },

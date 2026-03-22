@@ -7,9 +7,9 @@ import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { RootStackParamList } from '../navigation/AppNavigator';
-import { COLORS, FONTS, SIZES } from '../constants/colors';
-import { PATIENTS } from '../constants/mockData';
+import { RootStackParamList } from '../../navigation/AppNavigator';
+import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { PATIENTS } from '../../constants/mockData';
 
 type Nav = StackNavigationProp<RootStackParamList, 'GuardianDashboard'>;
 
@@ -26,7 +26,7 @@ const alertBg = {
   info: COLORS.tealLight,
 };
 
-export default function GuardianDashboard() {
+export default function DashboardScreen() {
   const navigation = useNavigation<Nav>();
   const patient = PATIENTS[0];
   const totalAlerts = patient.alerts.length;
