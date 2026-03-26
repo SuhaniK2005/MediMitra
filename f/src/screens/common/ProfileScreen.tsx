@@ -15,11 +15,23 @@ export default function ProfileScreen() {
             <Text style={{ fontSize: 40 }}>👨‍⚕️</Text>
           </View>
           <Text style={styles.userName}>Sharma Medical Store</Text>
-          <Text style={styles.userSub}>ID: SK-2024-8821</Text>
+          <Text style={styles.userSub}>+91 98765 43210</Text>
+          <Text style={styles.userSub}>123 Health Ave, Mumbai, India</Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Shop Management</Text>
+
+          <TouchableOpacity 
+            style={styles.menuItem}
+            onPress={() => navigation.navigate('History' as never)}
+          >
+            <View style={[styles.menuIcon, { backgroundColor: '#FFF9C4' }]}>
+              <Text style={{ fontSize: 20 }}>📜</Text>
+            </View>
+            <Text style={styles.menuTxt}>Alert History</Text>
+            <Text style={styles.menuArrow}>→</Text>
+          </TouchableOpacity>
           
           <TouchableOpacity 
             style={styles.menuItem}

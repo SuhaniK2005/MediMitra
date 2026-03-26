@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
+import { MaterialIcons } from '@expo/vector-icons';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
@@ -15,6 +16,8 @@ import HomeScreen from '../screens/shopkeeper/HomeScreen';
 import ScanScreen from '../screens/shopkeeper/ScanScreen';
 import ScanResultScreen from '../screens/shopkeeper/ScanResultScreen';
 import PushToPatientScreen from '../screens/shopkeeper/PushToPatientScreen';
+import EditDetailsScreen from '../screens/shopkeeper/EditDetailsScreen';
+import ResetPasswordScreen from '../screens/shopkeeper/ResetPasswordScreen';
 
 // Patient screens
 import DashboardScreen from '../screens/patient/DashboardScreen';
@@ -37,6 +40,8 @@ export type RootStackParamList = {
   ScanScreen: undefined;
   ScanResult: { status: 'valid' | 'warning' | 'expired' };
   PushToPatient: undefined;
+  EditDetails: undefined;
+  ResetPassword: undefined;
   PatientDashboard: undefined;
   DoseTracker: undefined;
   GuardianDashboard: undefined;
@@ -66,17 +71,23 @@ function ShopkeeperTabNavigator() {
       <Tab.Screen 
         name="Scan" 
         component={ScanScreen} 
-        options={{ tabBarIcon: () => <Text style={{ fontSize: 20 }}>📷</Text> }} 
+        options={{ 
+          tabBarLabel: '',
+          tabBarIcon: () => (
+            <View style={{
+                width: 60, height: 60, borderRadius: 30, backgroundColor: '#21BAB1',
+                justifyContent: 'center', alignItems: 'center',
+                marginBottom: 20, elevation: 5, shadowColor: '#21BAB1', shadowOpacity: 0.3, shadowRadius: 5
+            }}>
+                <MaterialIcons name="qr-code-scanner" size={32} color="white" />
+            </View>
+          ) 
+        }} 
       />
       <Tab.Screen 
-        name="History" 
-        component={AlertHistoryScreen} 
-        options={{ tabBarIcon: () => <Text style={{ fontSize: 20 }}>📜</Text> }} 
-      />
-      <Tab.Screen 
-        name="Profile" 
-        component={ProfileScreen} 
-        options={{ tabBarIcon: () => <Text style={{ fontSize: 20 }}>👤</Text> }} 
+        name="Push Details" 
+        component={PushToPatientScreen} 
+        options={{ tabBarIcon: ({ color }) => <MaterialIcons name="send" size={24} color={color} /> }} 
       />
     </Tab.Navigator>
   );
@@ -96,6 +107,8 @@ export default function AppNavigator() {
         <Stack.Screen name="ScanScreen" component={ScanScreen} />
         <Stack.Screen name="ScanResult" component={ScanResultScreen} />
         <Stack.Screen name="PushToPatient" component={PushToPatientScreen} />
+        <Stack.Screen name="EditDetails" component={EditDetailsScreen} />
+        <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
 
         {/* Patient */}
         <Stack.Screen name="PatientDashboard" component={DashboardScreen} />

@@ -15,7 +15,8 @@ type FoodInstruction = 'After Food' | 'Before Food';
 
 export default function SetReminderScreen() {
   const navigation = useNavigation();
-  const { params } = useRoute<Route>();
+  const route = useRoute<Route>();
+  const patientName = route.params?.patientName || 'a Patient';
   const [selectedMed, setSelectedMed] = useState(MEDICINES[0].id);
   const [hour, setHour] = useState(8);
   const [minute, setMinute] = useState(0);
@@ -49,7 +50,7 @@ export default function SetReminderScreen() {
         </TouchableOpacity>
         <View>
           <Text style={styles.headerTitle}>Set Reminder</Text>
-          <Text style={styles.headerSub}>for {params.patientName}</Text>
+          <Text style={styles.headerSub}>for {patientName}</Text>
         </View>
         <View style={{ width: 32 }} />
       </View>

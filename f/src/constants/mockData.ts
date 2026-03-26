@@ -103,10 +103,11 @@ export const PATIENTS: Patient[] = [
 ];
 
 export const RECENT_SCANS = [
-  { id: 's1', name: 'Metformin 500mg', status: 'valid' as const, time: '10:32 AM' },
-  { id: 's2', name: 'Paracetamol 500mg', status: 'warning' as const, time: '09:15 AM' },
-  { id: 's3', name: 'Azithromycin 250mg', status: 'expired' as const, time: 'Yesterday 06:10 PM' },
+  { id: 's1', name: 'Metformin 500mg', status: 'valid' as const, time: '10:32 AM', expiry: 'Aug 2026', soldDate: '12 Aug 2026' },
+  { id: 's2', name: 'Paracetamol 500mg', status: 'warning' as const, time: '09:15 AM', expiry: 'Apr 2026', soldDate: '10 Aug 2026' },
+  { id: 's3', name: 'Azithromycin 250mg', status: 'expired' as const, time: 'Yesterday 06:10 PM', expiry: 'Dec 2025', soldDate: '—' },
 ];
+
 
 export const DOSE_SCHEDULE: Record<'morning' | 'afternoon' | 'night', { label: string; time: string; taken: boolean }[]> = {
   morning: [
