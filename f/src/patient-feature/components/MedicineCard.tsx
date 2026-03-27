@@ -1,7 +1,7 @@
-﻿import React from 'react';
+import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, FONTS, SIZES } from '../../constants/colors';
-import { Medicine } from '../../types/medicine';
+import { COLORS, FONTS, SIZES } from '../constants/colors';
+import { Medicine } from '../types/medicine';
 interface MedicineCardProps { medicine: Medicine; }
 export default function MedicineCard({ medicine }: MedicineCardProps) {
   return (

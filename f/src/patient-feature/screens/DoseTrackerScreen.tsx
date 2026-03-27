@@ -5,8 +5,8 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS, FONTS, SIZES } from '../../constants/colors';
-import { DOSE_SCHEDULE } from '../../constants/mockData';
+import { COLORS, FONTS, SIZES } from '../constants/colors';
+import { DOSE_SCHEDULE } from '../constants/mockData';
 
 type DoseStatus = 'pending' | 'taken' | 'missed';
 

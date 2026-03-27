@@ -19,7 +19,7 @@ const roleLabels: Record<string, string> = {
   guardian: 'Guardian',
 };
 const destMap: Record<string, keyof RootStackParamList> = {
-  shopkeeper: 'ShopkeeperDashboard',
+  shopkeeper: 'ShopkeeperTabs',
   patient: 'PatientDashboard',
   guardian: 'GuardianDashboard',
 };

@@ -20,9 +20,10 @@ import EditDetailsScreen from '../features/pharmacist/screens/EditDetailsScreen'
 import ResetPasswordScreen from '../features/pharmacist/screens/ResetPasswordScreen';
 
 // Patient screens
-import DashboardScreen from '../screens/patient/DashboardScreen';
-import DoseTrackerScreen from '../screens/patient/DoseTrackerScreen';
-import ScanBeforeTakeScreen from '../screens/patient/ScanBeforeTakeScreen';
+import DashboardScreen from '../patient-feature/screens/DashboardScreen';
+import DoseTrackerScreen from '../patient-feature/screens/DoseTrackerScreen';
+import ScanBeforeTakeScreen from '../patient-feature/screens/ScanBeforeTakeScreen';
+import PatientHistoryScreen from '../patient-feature/screens/HistoryScreen';
 
 // Guardian screens
 import GuardianDashboard from '../screens/guardian/DashboardScreen';
@@ -48,6 +49,7 @@ export type RootStackParamList = {
   SetReminder: { patientName: string };
   PrescriptionUpload: undefined;
   History: undefined;
+  PatientHistory: undefined;
   Profile: undefined;
 };
 
@@ -114,6 +116,7 @@ export default function AppNavigator() {
         <Stack.Screen name="PatientDashboard" component={DashboardScreen} />
         <Stack.Screen name="DoseTracker" component={DoseTrackerScreen} />
         <Stack.Screen name="PrescriptionUpload" component={ScanBeforeTakeScreen} />
+        <Stack.Screen name="PatientHistory" component={PatientHistoryScreen} />
 
         {/* Guardian */}
         <Stack.Screen name="GuardianDashboard" component={GuardianDashboard} />

@@ -1,18 +1,58 @@
 import React, { useState } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Image,
+  View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Image, Alert,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { COLORS, FONTS, SIZES } from '../constants/colors';
 
 export default function ScanBeforeTakeScreen() {
   const navigation = useNavigation();
   const [phone, setPhone] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [image, setImage] = useState<string | null>(null);
   const [step, setStep] = useState(1); // 1: Upload, 2: Extracting, 3: Edit List
+
+  const openCamera = async () => {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission Required', 'Camera permission is needed to capture prescriptions.');
+      return;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      quality: 0.8,
+    });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+      handleUpload();
+    }
+  };
+
+  const openGallery = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission Required', 'Media library permission is needed to upload prescriptions.');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      quality: 0.8,
+    });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+      handleUpload();
+    }
+  };
 
   const handleUpload = () => {
     setUploading(true);
@@ -52,7 +92,7 @@ export default function ScanBeforeTakeScreen() {
 
             <Text style={styles.sectionTitle}>Capture or Select</Text>
             <View style={styles.uploadArea}>
-              <TouchableOpacity style={styles.uploadBtn} onPress={handleUpload}>
+              <TouchableOpacity style={styles.uploadBtn} onPress={openGallery}>
                 <Text style={{ fontSize: 50, marginBottom: 15 }}>📄</Text>
                 <Text style={styles.uploadMainTxt}>Upload File / Image</Text>
                 <Text style={styles.uploadSubTxt}>Supported: PNG, JPG, PDF</Text>
@@ -62,7 +102,10 @@ export default function ScanBeforeTakeScreen() {
                 <View style={styles.line} /><Text style={styles.orTxt}>OR</Text><View style={styles.line} />
               </View>
 
-              <TouchableOpacity style={[styles.uploadBtn, { backgroundColor: COLORS.tealLight, borderColor: COLORS.primary }]} onPress={handleUpload}>
+              <TouchableOpacity 
+                style={[styles.uploadBtn, { backgroundColor: COLORS.tealLight, borderColor: COLORS.primary }]} 
+                onPress={openCamera}
+              >
                 <Text style={{ fontSize: 50, marginBottom: 15 }}>📸</Text>
                 <Text style={[styles.uploadMainTxt, { color: COLORS.primary }]}>Capture Prescription</Text>
                 <Text style={styles.uploadSubTxt}>High quality photo ensures accuracy</Text>

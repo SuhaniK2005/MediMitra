@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { COLORS, FONTS, SIZES } from '../constants/colors';
 export default function ExpiryBadge({ status, daysLeft }: { status: 'valid' | 'warning' | 'expired'; daysLeft: number }) {
   const color = status === 'valid' ? COLORS.success : status === 'warning' ? COLORS.warning : COLORS.danger;
   const bg = status === 'valid' ? COLORS.successBg : status === 'warning' ? COLORS.warningBg : COLORS.dangerBg;

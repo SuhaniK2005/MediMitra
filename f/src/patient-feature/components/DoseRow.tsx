@@ -1,6 +1,6 @@
-﻿import React from 'react';
+import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { COLORS, FONTS, SIZES } from '../constants/colors';
 export default function DoseRow({ label, time, taken }: { label: string; time: string; taken: boolean }) {
   return (
     <View style={styles.row}>
