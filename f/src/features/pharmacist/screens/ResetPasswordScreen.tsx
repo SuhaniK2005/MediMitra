@@ -1,9 +1,23 @@
+/**
+ * FILE: ResetPasswordScreen.tsx
+ * FEATURE: Pharmacist (Shopkeeper) Dashboard
+ *
+ * OVERVIEW:
+ * Pharmacist apna password yahan change kar sakta hai.
+ * - Purana password aur naya password enter karne ke liye fields hain.
+ * - "Update Password" button press karne par wapas jaata hai.
+ * - Profile popover mein "Reset Password" option tap karne par yahan aata hai.
+ *
+ * NAVIGATION: ResetPassword
+ * IMPORTS FROM: src/constants/colors
+ */
+
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, Dimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { COLORS, FONTS, SIZES } from '../../../constants/colors';
 
 export default function ResetPasswordScreen() {
   const navigation = useNavigation();

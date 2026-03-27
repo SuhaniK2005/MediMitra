@@ -1,3 +1,19 @@
+/**
+ * FILE: ScanScreen.tsx
+ * FEATURE: Pharmacist (Shopkeeper) Dashboard
+ *
+ * OVERVIEW:
+ * Yeh screen medicine ka barcode/strip scan karne ke liye hai.
+ * - Ek simulated camera view dikhata hai jisme ek animated scan line upar-neeche chalti hai.
+ * - Status message automatically update hoti hai: "Scanning..." → "Detected!" → "Reading OCR..."
+ * - Scanning complete hone ke baad automatically ScanResultScreen par navigate karta hai
+ *   ek random result (valid/warning/expired) ke saath (demo ke liye).
+ * - Top bar mein close (✕) aur torch toggle (💡) buttons hain.
+ *
+ * NAVIGATION: ScanScreen (Tab - middle button)
+ * IMPORTS FROM: src/navigation/AppNavigator, src/constants/colors
+ */
+
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, Dimensions, Animated,
@@ -6,8 +22,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { LinearGradient } from 'expo-linear-gradient';
-import { RootStackParamList } from '../../navigation/AppNavigator';
-import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { RootStackParamList } from '../../../navigation/AppNavigator';
+import { COLORS, FONTS, SIZES } from '../../../constants/colors';
 
 const { width, height } = Dimensions.get('window');
 type Nav = StackNavigationProp<RootStackParamList, 'ScanScreen'>;
@@ -30,7 +46,6 @@ export default function ScanScreen() {
     const timer1 = setTimeout(() => setStatus('Barcode detected!'), 1500);
     const timer2 = setTimeout(() => setStatus('Reading text (OCR)...'), 2500);
     const timer3 = setTimeout(() => {
-      // Navigate to a random result for demo
       const statuses: ('valid' | 'warning' | 'expired')[] = ['valid', 'warning', 'expired'];
       const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
       navigation.navigate('ScanResult', { status: randomStatus });

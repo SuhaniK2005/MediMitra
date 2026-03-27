@@ -1,9 +1,23 @@
+/**
+ * FILE: EditDetailsScreen.tsx
+ * FEATURE: Pharmacist (Shopkeeper) Dashboard
+ *
+ * OVERVIEW:
+ * Pharmacist apni profile/account details yahan edit kar sakta hai.
+ * - Pharmacy ka naam, contact number, aur address edit karne ke fields hain.
+ * - "Save Changes" button press karne par changes save hokar wapas jaata hai.
+ * - Profile popover mein "My Account" option tap karne par yahan aata hai.
+ *
+ * NAVIGATION: EditDetails
+ * IMPORTS FROM: src/constants/colors
+ */
+
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { COLORS, FONTS, SIZES } from '../../../constants/colors';
 
 const { width } = Dimensions.get('window');
 

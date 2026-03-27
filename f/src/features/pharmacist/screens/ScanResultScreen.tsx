@@ -1,3 +1,21 @@
+/**
+ * FILE: ScanResultScreen.tsx
+ * FEATURE: Pharmacist (Shopkeeper) Dashboard
+ *
+ * OVERVIEW:
+ * Yeh screen scan karne ke baad medicine ka result dikhati hai.
+ * Teen possible states hain:
+ *   - "valid"   → Green: "Safe to Use" - medicine expiry mein hai. CTA: "Send to Patient"
+ *   - "warning" → Orange: "Expiring Soon" - 30 din mein expire hogi. CTA: "Inform Patient"
+ *   - "expired" → Red: "Expired!" - use nahi karni chahiye. CTA: "Remove from Stock"
+ * - Header mein status ke according color aur icon change hota hai.
+ * - Medicine ka naam, expiry date, aur batch number dikhata hai.
+ * - "Scan Another" button se wapas scan par jaata hai.
+ *
+ * NAVIGATION: ScanResult (receives status param)
+ * IMPORTS FROM: src/navigation/AppNavigator, src/constants/colors
+ */
+
 import React from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions,
@@ -6,8 +24,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { LinearGradient } from 'expo-linear-gradient';
-import { RootStackParamList } from '../../navigation/AppNavigator';
-import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { RootStackParamList } from '../../../navigation/AppNavigator';
+import { COLORS, FONTS, SIZES } from '../../../constants/colors';
 
 const { width } = Dimensions.get('window');
 type Nav = StackNavigationProp<RootStackParamList, 'ScanResult'>;

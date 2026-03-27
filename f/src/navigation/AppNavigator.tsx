@@ -11,13 +11,13 @@ import RegisterScreen from '../screens/common/RegisterScreen';
 import LoginScreen from '../screens/common/LoginScreen';
 import ProfileScreen from '../screens/common/ProfileScreen';
 
-// Shopkeeper screens
-import HomeScreen from '../screens/shopkeeper/HomeScreen';
-import ScanScreen from '../screens/shopkeeper/ScanScreen';
-import ScanResultScreen from '../screens/shopkeeper/ScanResultScreen';
-import PushToPatientScreen from '../screens/shopkeeper/PushToPatientScreen';
-import EditDetailsScreen from '../screens/shopkeeper/EditDetailsScreen';
-import ResetPasswordScreen from '../screens/shopkeeper/ResetPasswordScreen';
+// Shopkeeper (Pharmacist) screens — all consolidated in src/features/pharmacist/
+import HomeScreen from '../features/pharmacist/screens/HomeScreen';
+import ScanScreen from '../features/pharmacist/screens/ScanScreen';
+import ScanResultScreen from '../features/pharmacist/screens/ScanResultScreen';
+import PushToPatientScreen from '../features/pharmacist/screens/PushToPatientScreen';
+import EditDetailsScreen from '../features/pharmacist/screens/EditDetailsScreen';
+import ResetPasswordScreen from '../features/pharmacist/screens/ResetPasswordScreen';
 
 // Patient screens
 import DashboardScreen from '../screens/patient/DashboardScreen';

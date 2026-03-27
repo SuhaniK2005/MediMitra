@@ -1,3 +1,19 @@
+/**
+ * FILE: HomeScreen.tsx
+ * FEATURE: Pharmacist (Shopkeeper) Dashboard
+ *
+ * OVERVIEW:
+ * Yeh pharmacist ka main dashboard screen hai.
+ * - Upar gradient header mein pharmacist ka naam aur aaj ki date dikhai deti hai.
+ * - Top-right avatar button press karne par ek profile popover/menu khulta hai
+ *   jisme "My Account", "Reset Password", "History", "Switch Role", aur "Log Out" options hain.
+ * - Neeche aaj ke medicine scans ki list dikhai deti hai (recent scans).
+ * - Kisi bhi scan item ko tap karne par ScanResultScreen par navigate karta hai.
+ *
+ * NAVIGATION: ShopkeeperDashboard / Home (Tab)
+ * IMPORTS FROM: src/features/pharmacist/constants & navigation/AppNavigator
+ */
+
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions,
@@ -8,9 +24,9 @@ import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { RootStackParamList } from '../../navigation/AppNavigator';
-import { COLORS, FONTS, SIZES } from '../../constants/colors';
-import { RECENT_SCANS } from '../../constants/mockData';
+import { RootStackParamList } from '../../../navigation/AppNavigator';
+import { COLORS, FONTS, SIZES } from '../../../constants/colors';
+import { RECENT_SCANS } from '../../../constants/mockData';
 
 const { width } = Dimensions.get('window');
 type Nav = StackNavigationProp<RootStackParamList, 'ShopkeeperDashboard'>;

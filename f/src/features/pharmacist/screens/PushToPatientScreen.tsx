@@ -1,3 +1,38 @@
+/**
+ * FILE: PushToPatientScreen.tsx
+ * FEATURE: Pharmacist (Shopkeeper) Dashboard
+ *
+ * OVERVIEW:
+ * Yeh pharmacist ka sabse important screen hai - medicine details aur reminders
+ * patient ko "push" (send) karne ke liye.
+ *
+ * Is screen mein teen main sections hain:
+ *
+ * 1. PATIENT DETAILS - Patient ka naam aur 10-digit phone number enter karo.
+ *
+ * 2. MEDICINE PREVIEW - Scanned medicines ki list dikhti hai.
+ *    - Har medicine card par tap karne se uss medicine ke liye individual
+ *      reminder set karne ka modal khulta hai.
+ *    - Agar reminder set hai toh ⏰ icon dikhta hai aur dose timings (Morning/Afternoon/Night)
+ *      color chips ke roop mein dikhti hain.
+ *
+ * 3. ACTIONS:
+ *    - "Upload Prescription (OCR)" → Camera ya gallery se prescription upload karo.
+ *    - "Set Reminder" → Ek redesigned full-screen modal mein:
+ *        a) Medicine select karo
+ *        b) Timing chips choose karo (Morning / Afternoon / Night)
+ *        c) Meal context set karo (Before/After Breakfast, Lunch, Dinner)
+ *        d) Digital time picker se exact time set karo
+ *        e) "SET" button se reminder staged list mein add karo
+ *        f) "Save Reminder" footer button se sab save ho jaata hai
+ *    - "Confirm & Push to Patient" → Validation ke baad success screen dikhata hai
+ *      jisme patient ka number aur set reminders ka summary hota hai.
+ *
+ * DATA PERSISTENCE: AsyncStorage se medicines aur reminders save/load hote hain.
+ * NAVIGATION: PushToPatient (Tab - right button)
+ * IMPORTS FROM: src/constants/colors
+ */
+
 import React, { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -5,10 +40,12 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { RootStackParamList } from '../../../navigation/AppNavigator';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS, FONTS, SIZES } from '../../constants/colors';
+import { COLORS, FONTS, SIZES } from '../../../constants/colors';
 import * as ImagePicker from 'expo-image-picker';
-type DoseTime = 'Morning' | 'Afternoon' | 'Evening';
+type DoseTime = 'Morning' | 'Afternoon' | 'Evening' | 'Night';
 type FoodInstruction = 'After Food' | 'Before Food';
 
 interface Medicine {
@@ -56,8 +93,10 @@ const ScrollPicker = ({ data, selectedValue, onValueChange }: { data: string[], 
   );
 };
 
+type Nav = StackNavigationProp<RootStackParamList>;
+
 export default function PushToPatientScreen() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<Nav>();
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
 
@@ -119,7 +158,7 @@ export default function PushToPatientScreen() {
   // New States for Redesigned Modal
   const [modalSelectedMedId, setModalSelectedMedId] = useState<string | null>(null);
   const [stagedReminders, setStagedReminders] = useState<any[]>([]);
-  const [mealTiming, setMealTiming] = useState<string>('After Lunch'); // Default context
+  const [mealTiming, setMealTiming] = useState<string>('After Lunch');
 
 
 
@@ -291,9 +330,8 @@ export default function PushToPatientScreen() {
               onPress={() => {
                 setIsIndividualEdit(true);
                 setReminderMedIds([med.id]);
-                setModalSelectedMedId(med.id); // Pre-select for individual edit
+                setModalSelectedMedId(med.id);
                 
-                // Set modal states based on existing reminder or defaults
                 if (medReminder) {
                   const [tStr, pStr] = medReminder.time.split(' ');
                   const [hStr, mStr] = tStr.split(':');
@@ -363,7 +401,7 @@ export default function PushToPatientScreen() {
             setModalTablets(1);
             setModalFood('After Food');
             setModalHour('08'); setModalMinute('00'); setModalPeriod('AM');
-            setModalSegments(['Morning']); // Reset to default
+            setModalSegments(['Morning']);
             setReminderModalVisible(true);
           }}
         >
@@ -639,7 +677,7 @@ export default function PushToPatientScreen() {
                 stagedReminders.forEach(r => {
                   newReminders[r.medId] = {
                     time: r.time,
-                    tablets: 1, // Defaulting to 1 for bulk set
+                    tablets: 1,
                     food: r.meal as any,
                     segments: r.segments
                   };
@@ -657,7 +695,6 @@ export default function PushToPatientScreen() {
                 setRemindersSet(newReminders);
                 setMedicines(newMedicines);
                 setReminderModalVisible(false);
-                // We keep stagedReminders for the success screen summary
                 setSuccess(true);
               }}
 
@@ -795,5 +832,3 @@ const styles = StyleSheet.create({
   doneBtn: { backgroundColor: COLORS.primary, height: 60, width: '100%', borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
   doneBtnText: { fontFamily: FONTS.bold, fontSize: 16, color: COLORS.white },
 });
-
-
