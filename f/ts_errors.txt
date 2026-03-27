@@ -1,0 +1,13 @@
+components/external-link.tsx(1,28): error TS2307: Cannot find module 'expo-router' or its corresponding type declarations.
+components/external-link.tsx(13,23): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/screens/common/LanguageScreen.tsx(6,26): error TS2307: Cannot find module '@react-native-async-storage/async-storage' or its corresponding type declarations.
+src/screens/guardian/AlertHistoryScreen.tsx(38,54): error TS2769: No overload matches this call.
+  Argument of type '[any]' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(options: never): void', gave the following error.
+    Argument of type 'any' is not assignable to parameter of type 'never'.
+src/screens/shopkeeper/PushToPatientScreen.tsx(441,65): error TS2551: Property 'radiusMd' does not exist on type '{ xs: number; sm: number; md: number; base: number; lg: number; xl: number; xxl: number; padding: number; radius: number; radiusLg: number; }'. Did you mean 'radius'?
+src/services/api.ts(1,19): error TS2307: Cannot find module 'axios' or its corresponding type declarations.
+src/store/useStore.ts(1,24): error TS2307: Cannot find module 'zustand' or its corresponding type declarations.
+src/store/useStore.ts(8,43): error TS7006: Parameter 'set' implicitly has an 'any' type.
+src/store/useStore.ts(10,13): error TS7006: Parameter 'role' implicitly has an 'any' type.
+src/store/useStore.ts(12,18): error TS7006: Parameter 'userPhone' implicitly has an 'any' type.
