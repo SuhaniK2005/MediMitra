@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, Dimensions } from 'react-native';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS } from '../../constants/colors';
@@ -6,15 +6,33 @@ import { COLORS, FONTS } from '../../constants/colors';
 interface CalendarModalProps {
   visible: boolean;
   onClose: () => void;
+  onSelectDate: (date: Date) => void;
+  selectedDate?: Date | null;
 }
 
-export default function CalendarModal({ visible, onClose }: CalendarModalProps) {
-  const [currentDate, setCurrentDate] = React.useState(new Date(2026, 2, 26)); // March 2026
+export default function CalendarModal({ visible, onClose, onSelectDate, selectedDate }: CalendarModalProps) {
+  const [currentDate, setCurrentDate] = React.useState(
+    selectedDate ? new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1) : new Date()
+  );
+
+  // Sync calendar view when selectedDate prop changes
+  useEffect(() => {
+    if (selectedDate) {
+      setCurrentDate(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
+    }
+  }, [selectedDate]);
   const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   
   const changeMonth = (delta: number) => {
     const next = new Date(currentDate.getFullYear(), currentDate.getMonth() + delta, 1);
     setCurrentDate(next);
+  };
+
+  const handleDatePress = (day: number, isOtherMonth: boolean) => {
+    if (isOtherMonth) return;
+    const selected = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+    onSelectDate(selected);
+    onClose();
   };
 
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -68,20 +86,36 @@ export default function CalendarModal({ visible, onClose }: CalendarModalProps) 
               <View key={d} style={styles.dayBox}><Text style={styles.dayText}>{d}</Text></View>
             ))}
             {gridDates.map((item, i) => {
+              const isSelected = selectedDate && 
+                               selectedDate.getDate() === item.d && 
+                               selectedDate.getMonth() === month && 
+                               selectedDate.getFullYear() === year && 
+                               !item.other;
               const matchesToday = isCurrentMonth && item.d === today.getDate() && !item.other;
+
               return (
-                <TouchableOpacity key={i} style={styles.dateBox}>
+                <TouchableOpacity 
+                  key={i} 
+                  style={[styles.dateBox, isSelected && styles.selectedDateBox]}
+                  onPress={() => handleDatePress(item.d, item.other)}
+                >
                   <Text style={[
                     styles.dateText, 
                     item.other && styles.otherMonthText,
-                    matchesToday && styles.todayText
+                    matchesToday && styles.todayText,
+                    isSelected && styles.selectedDateText
                   ]}>{item.d}</Text>
                 </TouchableOpacity>
               );
             })}
           </View>
 
-          <TouchableOpacity style={styles.footer} onPress={() => { setCurrentDate(new Date()); onClose(); }}>
+          <TouchableOpacity style={styles.footer} onPress={() => { 
+            const now = new Date();
+            setCurrentDate(now);
+            onSelectDate(now);
+            onClose();
+          }}>
             <Text style={styles.footerText}>Go to today</Text>
           </TouchableOpacity>
         </View>
@@ -100,8 +134,10 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   dayBox: { width: '14.28%', alignItems: 'center', marginBottom: 15 },
   dayText: { fontFamily: FONTS.medium, fontSize: 12, color: COLORS.grey },
-  dateBox: { width: '14.28%', height: 40, alignItems: 'center', justifyContent: 'center', marginBottom: 5 },
+  dateBox: { width: '14.28%', height: 40, alignItems: 'center', justifyContent: 'center', marginBottom: 5, borderRadius: 20 },
+  selectedDateBox: { backgroundColor: COLORS.primary },
   dateText: { fontFamily: FONTS.bold, fontSize: 15, color: COLORS.dark },
+  selectedDateText: { color: COLORS.white },
   otherMonthText: { color: COLORS.lightGrey, fontFamily: FONTS.medium },
   todayText: { color: COLORS.primary },
   footer: { marginTop: 15, alignItems: 'flex-end' },

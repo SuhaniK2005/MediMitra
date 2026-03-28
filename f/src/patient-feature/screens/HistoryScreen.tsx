@@ -1,135 +1,345 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, TextInput,
+  View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useNavigation, useIsFocused } from '@react-navigation/native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SIZES } from '../constants/colors';
-import { medService, DoseLog } from '../constants/medService';
 import CalendarModal from '../components/shared/CalendarModal';
 
 const { width } = Dimensions.get('window');
 
-type TabType = 'all' | 'taken' | 'not_taken';
+/** Format a Date object → "28 Mar 2026" */
+const formatDisplayDate = (date: Date): string => {
+  const day = date.getDate();
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const month = monthNames[date.getMonth()];
+  const year = date.getFullYear();
+  return `${day} ${month} ${year}`;
+};
+
+/** Parse "28 Mar 2026" → Date */
+const parseBuyDate = (dateStr: string): Date | null => {
+  const monthMap: Record<string, number> = {
+    Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11,
+  };
+  const parts = dateStr.split(' ');
+  if (parts.length !== 3) return null;
+  const day = parseInt(parts[0], 10);
+  const month = monthMap[parts[1]];
+  const year = parseInt(parts[2], 10);
+  if (isNaN(day) || month === undefined || isNaN(year)) return null;
+  return new Date(year, month, day);
+};
+
+/** Days until expiry from today */
+const getDaysRemaining = (expiryDateString: string | undefined): number | null => {
+  if (!expiryDateString) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const parsed = parseBuyDate(expiryDateString);
+  if (!parsed) return null;
+  parsed.setHours(0, 0, 0, 0);
+  return Math.ceil((parsed.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+};
+
+/** Status badge config based on days remaining */
+const getStatusConfig = (days: number | null) => {
+  if (days === null) return { text: 'UNKNOWN', color: '#6B7A8F', bgColor: '#F2F4F7' };
+  if (days < 0)      return { text: 'EXPIRED',       color: '#DC2626', bgColor: '#FEE2E2' };
+  if (days <= 30)    return { text: 'EXPIRING SOON',  color: '#D97706', bgColor: '#FEF3C7' };
+  return              { text: 'VALID',         color: '#059669', bgColor: '#D1FAE5' };
+};
+
+// ─── Mock scan history data ───────────────────────────────────────────────────
+const MOCK_DATA = [
+  { id: '1', name: 'Metformin 500mg', buyDate: '28 Mar 2026', expiryDate: '1 Apr 2027' },
+  { id: '2', name: 'Sundyota',        buyDate: '28 Mar 2026', expiryDate: '28 Mar 2027' },
+  { id: '3', name: 'Amlo-D 5mg',      buyDate: '28 Mar 2026', expiryDate: '15 Apr 2026' }, // Expiring soon
+  { id: '4', name: 'Zee-Malt',        buyDate: '27 Mar 2026', expiryDate: '10 Feb 2026' }, // Expired
+];
 
 export default function HistoryScreen() {
   const navigation = useNavigation();
-  const [search, setSearch] = useState('');
+
+  // Default to today's date
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [calendarVisible, setCalendarVisible] = useState(false);
 
+  const selectedDateLabel = formatDisplayDate(selectedDate);
+
+  // Filter: match buyDate string exactly to selected date label
+  const filteredHistory = MOCK_DATA.filter(item => item.buyDate === selectedDateLabel);
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar style="dark" />
-      <CalendarModal visible={calendarVisible} onClose={() => setCalendarVisible(false)} />
-      
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <MaterialCommunityIcons name="arrow-left" size={24} color={COLORS.dark} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Medicine History</Text>
-        <View style={{ width: 44 }} />
-      </View>
+    <View style={styles.safeArea}>
+      <StatusBar style="light" />
 
-      {/* Search Container */}
-      <View style={styles.searchContainer}>
-        <View style={styles.searchBar}>
-          <MaterialCommunityIcons name="magnify" size={20} color={COLORS.grey} style={{ marginLeft: 10 }} />
-          <TextInput
-            placeholder="Search medicine name..."
-            style={styles.searchInput}
-            value={search}
-            onChangeText={setSearch}
-            placeholderTextColor={COLORS.grey}
-          />
-          <TouchableOpacity style={styles.calendarBtn} onPress={() => setCalendarVisible(true)}>
-            <MaterialCommunityIcons name="calendar-month-outline" size={20} color={COLORS.grey} />
+      {/* Calendar Modal */}
+      <CalendarModal
+        visible={calendarVisible}
+        onClose={() => setCalendarVisible(false)}
+        onSelectDate={(date) => setSelectedDate(date)}
+        selectedDate={selectedDate}
+      />
+
+      {/* ── Header Gradient ── */}
+      <LinearGradient
+        colors={[COLORS.primary, COLORS.primaryDark]}
+        style={styles.headerGradient}
+      >
+        {/* Title row */}
+        <View style={styles.headerTop}>
+          <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
+            <MaterialCommunityIcons name="arrow-left" size={24} color={COLORS.white} />
           </TouchableOpacity>
+          <Text style={styles.headerTitle}>History</Text>
+          <View style={{ width: 44 }} />
         </View>
-      </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {[
-          { id: '1', name: 'Metformin 500mg', date: '12 Aug 2026', extra: 'Aug 2026', status: 'taken' },
-          { id: '2', name: 'Amlodipine 5mg', date: '10 Aug 2026', extra: 'Apr 2026', status: 'missed' },
-          { id: '3', name: 'Atorvastatin 10mg', date: '—', extra: 'Dec 2025', status: 'taken' },
-        ].map((item) => (
-          <View key={item.id} style={styles.card}>
-            <View style={[styles.statusIndicator, { backgroundColor: item.status === 'taken' ? '#2ECC71' : '#E74C3C' }]} />
-            <View style={styles.cardContent}>
-              <Text style={styles.medName}>{item.name}</Text>
-              
-              <View style={styles.dataRow}>
-                <View style={styles.dataCol}>
-                  <Text style={styles.label}>Buying Date</Text>
-                  <Text style={styles.value}>{item.date}</Text>
+        {/* Date Filter Input */}
+        <TouchableOpacity
+          style={styles.dateSelector}
+          activeOpacity={0.75}
+          onPress={() => setCalendarVisible(true)}
+        >
+          <MaterialCommunityIcons
+            name="calendar-month-outline"
+            size={20}
+            color="rgba(255,255,255,0.85)"
+          />
+          <Text style={styles.dateSelectorText}>{selectedDateLabel}</Text>
+          <MaterialCommunityIcons
+            name="chevron-down"
+            size={20}
+            color="rgba(255,255,255,0.7)"
+          />
+        </TouchableOpacity>
+      </LinearGradient>
+
+      {/* ── Card List ── */}
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {filteredHistory.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyEmoji}>📂</Text>
+            <Text style={styles.emptyTitle}>No medicines found</Text>
+            <Text style={styles.emptySubtitle}>No scan records for {selectedDateLabel}</Text>
+          </View>
+        ) : (
+          filteredHistory.map((item) => {
+            const days = getDaysRemaining(item.expiryDate);
+            const config = getStatusConfig(days);
+
+            return (
+              <View key={item.id} style={styles.card}>
+                {/* Medicine Icon */}
+                <View style={[styles.iconContainer, { backgroundColor: config.bgColor }]}>
+                  <Text style={{ fontSize: 24 }}>💊</Text>
                 </View>
-                <View style={styles.dataCol}>
-                  <Text style={styles.label}>Expiry</Text>
-                  <Text style={styles.value}>{item.extra}</Text>
+
+                {/* Card Content */}
+                <View style={styles.cardContent}>
+                  {/* Name + Badge row */}
+                  <View style={styles.cardTopRow}>
+                    <Text style={styles.medName} numberOfLines={1}>{item.name}</Text>
+                    <View style={[styles.statusBadge, { backgroundColor: config.bgColor }]}>
+                      <Text style={[styles.statusText, { color: config.color }]}>
+                        {config.text}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Bought row */}
+                  <View style={styles.dateRow}>
+                    <Text style={styles.dateLabel}>Bought:</Text>
+                    <Text style={styles.dateValue}>{item.buyDate}</Text>
+                  </View>
+
+                  {/* Expiry row */}
+                  <View style={styles.dateRow}>
+                    <Text style={styles.dateLabel}>Expiry:</Text>
+                    <Text style={[
+                      styles.dateValue,
+                      { color: config.color === '#059669' ? '#1E2A38' : config.color },
+                    ]}>
+                      {item.expiryDate}
+                    </Text>
+                  </View>
                 </View>
               </View>
-            </View>
-          </View>
-        ))}
-        <View style={{ height: 100 }} />
+            );
+          })
+        )}
+
+        <View style={{ height: 120 }} />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: COLORS.background },
-  header: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    paddingHorizontal: 20, 
-    paddingVertical: 15,
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#F4F6F9',
   },
-  backBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: COLORS.white, alignItems: 'center', justifyContent: 'center', elevation: 2, shadowOpacity: 0.1 },
-  headerTitle: { flex: 1, textAlign: 'center', fontFamily: FONTS.bold, fontSize: 22, color: COLORS.dark },
-  searchContainer: { paddingHorizontal: 20, marginBottom: 20 },
-  searchBar: {
+
+  // ── Header ──────────────────────────────────────────────────────────────────
+  headerGradient: {
+    paddingTop: 56,
+    paddingBottom: 28,
+    paddingHorizontal: 20,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    elevation: 12,
+    shadowColor: COLORS.primaryDark,
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+  },
+  headerTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F2F4F7',
-    borderRadius: 16,
-    height: 55,
-    paddingHorizontal: 10,
+    marginBottom: 18,
   },
-  searchInput: {
+  backBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
     flex: 1,
-    fontFamily: FONTS.medium,
-    fontSize: 15,
-    color: COLORS.dark,
-    marginLeft: 10,
+    textAlign: 'center',
+    fontFamily: FONTS.bold,
+    fontSize: 26,
+    color: COLORS.white,
+    letterSpacing: 0.3,
   },
-  calendarBtn: {
-    padding: 10,
-    borderLeftWidth: 1,
-    borderLeftColor: '#E0E0E0',
-    marginLeft: 10,
-  },
-  scrollContent: { paddingHorizontal: 20 },
-  card: {
+
+  // ── Date Filter ──────────────────────────────────────────────────────────────
+  dateSelector: {
     flexDirection: 'row',
-    backgroundColor: COLORS.white,
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.18)',
     borderRadius: 16,
+    height: 52,
+    paddingHorizontal: 16,
+    gap: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
+  },
+  dateSelectorText: {
+    flex: 1,
+    fontFamily: FONTS.bold,
+    fontSize: 16,
+    color: COLORS.white,
+    letterSpacing: 0.2,
+  },
+
+  // ── Scroll Content ────────────────────────────────────────────────────────────
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingTop: 22,
+  },
+
+  // ── Empty State ───────────────────────────────────────────────────────────────
+  emptyContainer: {
+    alignItems: 'center',
+    marginTop: 80,
+    paddingHorizontal: 20,
+  },
+  emptyEmoji: {
+    fontSize: 64,
     marginBottom: 16,
-    overflow: 'hidden',
+  },
+  emptyTitle: {
+    fontFamily: FONTS.bold,
+    fontSize: 18,
+    color: '#1E2A38',
+    marginBottom: 6,
+  },
+  emptySubtitle: {
+    fontFamily: FONTS.medium,
+    fontSize: 14,
+    color: '#6B7A8F',
+    textAlign: 'center',
+  },
+
+  // ── Card ──────────────────────────────────────────────────────────────────────
+  card: {
+    backgroundColor: COLORS.white,
+    borderRadius: 20,
+    padding: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 14,
     elevation: 4,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.06,
     shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
   },
-  statusIndicator: { width: 6 },
-  cardContent: { flex: 1, padding: 20 },
-  medName: { fontFamily: FONTS.bold, fontSize: 18, color: COLORS.dark, marginBottom: 15 },
-  dataRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  dataCol: { flex: 1 },
-  label: { fontFamily: FONTS.medium, fontSize: 12, color: COLORS.grey, marginBottom: 10 },
-  value: { fontFamily: FONTS.bold, fontSize: 14, color: COLORS.dark },
+  iconContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 14,
+  },
+  cardContent: {
+    flex: 1,
+  },
+  cardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  medName: {
+    fontFamily: FONTS.bold,
+    fontSize: 16,
+    color: '#1A1C1E',
+    flex: 1,
+    marginRight: 8,
+  },
+
+  // ── Status Badge ──────────────────────────────────────────────────────────────
+  statusBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 50,     // pill shape
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusText: {
+    fontFamily: FONTS.bold,
+    fontSize: 10,
+    letterSpacing: 0.5,
+  },
+
+  // ── Date Rows ─────────────────────────────────────────────────────────────────
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  dateLabel: {
+    fontFamily: FONTS.medium,
+    fontSize: 13,
+    color: '#6B7A8F',
+    width: 62,           // fixed width so values align
+  },
+  dateValue: {
+    fontFamily: FONTS.bold,
+    fontSize: 13,
+    color: '#1A1C1E',
+  },
 });

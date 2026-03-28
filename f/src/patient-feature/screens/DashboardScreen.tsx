@@ -1,16 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, Alert,
+  View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, Alert, ActivityIndicator, Image
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { RootStackParamList } from '../types/navigation';
+import { RootStackParamList } from '../../navigation/AppNavigator';
+
+
 import { COLORS, FONTS, SIZES } from '../constants/colors';
-import { MEDICINES } from '../constants/mockData';
+import { api } from '../../services/api';
 import { medService } from '../constants/medService';
 import ExpiryBadge from '../components/shared/ExpiryBadge';
 import VoiceButton from '../components/shared/VoiceButton';
@@ -24,11 +27,32 @@ const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'nu
 
 export default function DashboardScreen() {
   const navigation = useNavigation<Nav>();
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [meds, setMeds] = useState(MEDICINES);
-  const [dosesState, setDosesState] = useState(medService.getDoseSchedule()); // Initialize from medService
-  const [selectedMed, setSelectedMed] = useState<typeof MEDICINES[0] | null>(null);
+  const [todayMedModalOpen, setTodayMedModalOpen] = useState(false);
+  const [meds, setMeds] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dosesState, setDosesState] = useState(medService.getDoseSchedule()); // Still syncs offline dose presses
+  const [selectedMed, setSelectedMed] = useState<any | null>(null);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [prescriptionModalOpen, setPrescriptionModalOpen] = useState(false);
+  const [currentPrescriptionImage, setCurrentPrescriptionImage] = useState<string | null>(null);
+
+  const fetchMedicines = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await api.get('/medicines/patient/me');
+      if (res.data?.success) {
+        setMeds(res.data.medicines);
+      }
+    } catch (err: any) {
+      console.log('Error fetching patient meds:', err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchMedicines();
+  }, [fetchMedicines]);
 
   const toggleDose = (medName: string, time: string) => {
     const key = `${medName}-${time}`;
@@ -90,54 +114,33 @@ export default function DashboardScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Aaj ki dawaayen — Dose Summary Card */}
-        <LinearGradient
-          colors={[COLORS.primary, COLORS.primaryDark]}
-          style={styles.progressCard}
+        {/* Today's Medicine — Dose Summary Card */}
+        <TouchableOpacity
+          activeOpacity={0.9}
+          onPress={() => setTodayMedModalOpen(true)}
         >
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => setIsExpanded(!isExpanded)}
-            style={styles.progressHeader}
+          <LinearGradient
+            colors={[COLORS.primary, COLORS.primaryDark]}
+            style={styles.progressCard}
           >
-            <View style={{ flex: 1 }}>
-              <Text style={styles.progressTitle}>Aaj ki dawaayen</Text>
-              <Text style={[styles.progressSub, { fontSize: 16, marginTop: 4, color: 'rgba(255,255,255,0.95)' }]}>
-                {dosesDone} of {dosesTotal} done
-              </Text>
+            <View style={styles.progressHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.progressTitle}>Today's Medicine 💊</Text>
+                <Text style={[styles.progressSub, { fontSize: 15, marginTop: 4, color: 'rgba(255,255,255,0.95)' }]}>
+                  {dosesDone} of {dosesTotal} done
+                </Text>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={28} color={COLORS.white} />
             </View>
-            <MaterialCommunityIcons name={isExpanded ? "chevron-up" : "chevron-down"} size={28} color={COLORS.white} />
-          </TouchableOpacity>
 
-          {!isExpanded && (
             <View style={styles.progressBarOuter}>
               <View style={[styles.progressBarInner, { width: `${progress * 100}%` }]} />
             </View>
-          )}
 
-          {isExpanded && (
-            <View style={styles.checklistContainer}>
-              {checklistDoses.map((dose, i) => (
-                <TouchableOpacity
-                  key={`${dose.medName}_${dose.timing}_${i}`}
-                  style={styles.checklistItem}
-                  activeOpacity={0.7}
-                  onPress={() => toggleDose(dose.medName, dose.timing)}
-                >
-                  <MaterialCommunityIcons
-                    name={dose.taken ? 'checkbox-marked-circle' : 'circle-outline'}
-                    size={24}
-                    color={COLORS.white}
-                  />
-                  <View style={{ marginLeft: 12, flex: 1 }}>
-                    <Text style={[styles.checklistText, dose.taken && styles.checklistTextTaken]}>{dose.label}</Text>
-                    <Text style={styles.checklistTime}>{dose.time}</Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
-        </LinearGradient>
+            {/* Tap hint */}
+            <Text style={styles.tapHint}>Tap to see today's medicine list →</Text>
+          </LinearGradient>
+        </TouchableOpacity>
 
         {/* Medicines Section */}
         <View style={styles.sectionHeader}>
@@ -145,53 +148,80 @@ export default function DashboardScreen() {
           <View style={styles.countBadge}><Text style={styles.countBadgeText}>{meds.length}</Text></View>
         </View>
 
-        {meds.map((med) => (
-          <TouchableOpacity
-            key={med.id}
-            style={styles.medCard}
-            activeOpacity={0.8}
-            onPress={() => {
-              setSelectedMed(med);
-            }}
-          >
-            <View style={styles.medTop}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.medName}>{med.name}</Text>
-                <Text style={styles.medManuf}>{med.manufacturer}</Text>
-              </View>
-              <ExpiryBadge date={med.expiryDate} status={med.status} />
-            </View>
-            <View style={styles.doseChips}>
-              {med.doseSchedule.map((d) => (
-                <View key={d} style={styles.doseChip}>
-                  <Text style={styles.doseChipText}>{d.charAt(0).toUpperCase() + d.slice(1)}</Text>
+        {loading ? (
+          <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 40 }} />
+        ) : meds.length === 0 ? (
+          <View style={{ alignItems: 'center', padding: 40, opacity: 0.6 }}>
+            <MaterialCommunityIcons name="pill" size={48} color={COLORS.grey} />
+            <Text style={{ fontFamily: FONTS.medium, fontSize: SIZES.base, color: COLORS.grey, marginTop: 12 }}>No medicines found.</Text>
+            <Text style={{ fontFamily: FONTS.regular, fontSize: SIZES.sm, color: COLORS.grey, marginTop: 4, textAlign: 'center' }}>Ask your shopkeeper or guardian to scan and link them to your phone number.</Text>
+          </View>
+        ) : meds.map((med) => {
+          // Compute Days until Expiry for the badge on the fly if virtuals aren't populated
+          let daysUntilExpiry = 999;
+          const statusStr = 'valid';
+          if (med.expiryDate) {
+             const diffTime = new Date(med.expiryDate).getTime() - Date.now();
+             daysUntilExpiry = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+          }
+
+          const dosings = [];
+          if (med.doseSchedule?.morning) dosings.push('morning');
+          if (med.doseSchedule?.afternoon) dosings.push('afternoon');
+          if (med.doseSchedule?.night) dosings.push('night');
+
+          return (
+            <TouchableOpacity
+              key={med._id || med.id}
+              style={styles.medCard}
+              activeOpacity={0.8}
+              onPress={() => setSelectedMed(med)}
+            >
+              <View style={styles.medTop}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.medName}>{med.name}</Text>
+                  <Text style={styles.medManuf}>{med.manufacturer || 'Unknown Manufacturer'}</Text>
                 </View>
-              ))}
-            </View>
-            <View style={styles.stockRow}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={styles.stockText}>💊 {med.stock} tablets remaining</Text>
-                {med.stock <= 5 && <Text style={{ color: COLORS.warning, fontSize: 10, fontFamily: FONTS.bold, marginLeft: 6 }}>⚠ Low!</Text>}
+                <ExpiryBadge date={new Date(med.expiryDate).toISOString().split('T')[0]} status={daysUntilExpiry < 30 ? 'warning' : 'valid'} />
               </View>
-              <View style={styles.cardActions}>
-                <TouchableOpacity onPress={() => setSelectedMed(med)}>
-                  <MaterialCommunityIcons name="clock-outline" size={20} color={COLORS.grey} />
-                </TouchableOpacity>
-                <TouchableOpacity 
-                  style={{ marginLeft: 12 }}
-                  onPress={() => setSelectedMed(med)}
-                >
-                  <MaterialCommunityIcons name="trash-can-outline" size={20} color={COLORS.danger} />
-                </TouchableOpacity>
+              <View style={styles.doseChips}>
+                {dosings.map((d) => (
+                  <View key={d} style={styles.doseChip}>
+                    <Text style={styles.doseChipText}>{d.charAt(0).toUpperCase() + d.slice(1)}</Text>
+                  </View>
+                ))}
               </View>
-            </View>
-          </TouchableOpacity>
-        ))}
+              <View style={styles.stockRow}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Text style={styles.stockText}>💊 {med.stockCount || 0} tablets remaining</Text>
+                  {(med.stockCount || 0) <= (med.lowStockThreshold || 5) && <Text style={{ color: COLORS.warning, fontSize: 10, fontFamily: FONTS.bold, marginLeft: 6 }}>⚠ Low!</Text>}
+                </View>
+                <View style={styles.cardActions}>
+                  {med.prescriptionUrl && (
+                    <TouchableOpacity 
+                      style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#F0F4F8', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, marginRight: 10 }}
+                      onPress={() => {
+                        setCurrentPrescriptionImage(med.prescriptionUrl);
+                        setPrescriptionModalOpen(true);
+                      }}
+                    >
+                      <MaterialCommunityIcons name="file-document-outline" size={16} color={COLORS.primary} />
+                      <Text style={{ fontFamily: FONTS.semiBold, fontSize: 12, color: COLORS.primary, marginLeft: 4 }}>Prescription</Text>
+                    </TouchableOpacity>
+                  )}
+                  <TouchableOpacity onPress={() => setSelectedMed(med)}>
+                    <MaterialCommunityIcons name="clock-outline" size={20} color={COLORS.grey} />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </TouchableOpacity>
+          );
+        })}
 
         <View style={{ height: 24 }} />
       </ScrollView>
 
-      <VoiceButton textToSpeak={`Aaj ki dawaayen: ${dosesTotal} mein se ${dosesDone} li gayi hain`} />
+      <VoiceButton textToSpeak={`Today's medicine: ${dosesDone} of ${dosesTotal} done`} />
 
       {/* Bottom Nav */}
       <View style={styles.bottomNav}>
@@ -200,11 +230,16 @@ export default function DashboardScreen() {
           <Text style={[styles.navText, { color: COLORS.primary }]}>Home</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.scanNavBtn} activeOpacity={0.8}>
+        <TouchableOpacity 
+          style={styles.scanNavBtn} 
+          activeOpacity={0.8}
+          onPress={() => navigation.navigate('PrescriptionUpload')}
+        >
           <View style={styles.scanNavCircle}>
             <MaterialCommunityIcons name="qrcode-scan" size={28} color={COLORS.white} />
           </View>
         </TouchableOpacity>
+
 
         <TouchableOpacity 
           style={styles.navItem}
@@ -265,17 +300,109 @@ export default function DashboardScreen() {
               <Text style={styles.popupItemText}>Switch Role</Text>
             </TouchableOpacity>
 
-            <View style={styles.popupDivider} />
-
             <TouchableOpacity
               style={styles.popupItem}
-              onPress={() => { setProfileMenuOpen(false); navigation.navigate('RoleSelect' as never); }}
+              onPress={async () => { 
+                setProfileMenuOpen(false); 
+                await AsyncStorage.multiRemove(['userToken', 'userData']);
+                navigation.replace('Login' as any); 
+              }}
             >
               <MaterialCommunityIcons name="logout-variant" size={22} color="#FF7043" />
               <Text style={[styles.popupItemText, { color: '#FF7043' }]}>Log Out</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
+      </Modal>
+
+      {/* ── Today's Medicine Modal ── */}
+      <Modal
+        visible={todayMedModalOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setTodayMedModalOpen(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <TouchableOpacity style={{ flex: 1 }} onPress={() => setTodayMedModalOpen(false)} />
+          <View style={[styles.bottomSheet, { maxHeight: '80%' }]}>
+            <View style={styles.dragHandle} />
+
+            {/* Sheet Header */}
+            <View style={styles.todaySheetHeader}>
+              <View>
+                <Text style={styles.sheetTitle}>Today's Medicine 💊</Text>
+                <Text style={styles.sheetSub}>{dosesDone} of {dosesTotal} completed</Text>
+              </View>
+              <TouchableOpacity onPress={() => setTodayMedModalOpen(false)} style={styles.sheetCloseIcon}>
+                <MaterialCommunityIcons name="close" size={22} color={COLORS.grey} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Progress bar inside modal */}
+            <View style={styles.modalProgressOuter}>
+              <View style={[styles.modalProgressInner, { width: `${progress * 100}%` as any }]} />
+            </View>
+
+            {/* Medicine List */}
+            <ScrollView
+              style={{ marginTop: 16 }}
+              showsVerticalScrollIndicator={false}
+            >
+              {checklistDoses.length === 0 ? (
+                <View style={{ alignItems: 'center', paddingVertical: 40 }}>
+                  <MaterialCommunityIcons name="pill" size={48} color={COLORS.lightGrey} />
+                  <Text style={{ fontFamily: FONTS.medium, fontSize: 15, color: COLORS.grey, marginTop: 12 }}>
+                    No dose schedule set yet.
+                  </Text>
+                </View>
+              ) : (
+                checklistDoses.map((dose, i) => (
+                  <TouchableOpacity
+                    key={`modal_${dose.medName}_${dose.timing}_${i}`}
+                    style={styles.doseListItem}
+                    activeOpacity={0.75}
+                    onPress={() => toggleDose(dose.medName, dose.timing)}
+                  >
+                    {/* Check circle */}
+                    <View style={[
+                      styles.doseCheckCircle,
+                      dose.taken && { backgroundColor: COLORS.primary, borderColor: COLORS.primary }
+                    ]}>
+                      {dose.taken && (
+                        <MaterialCommunityIcons name="check" size={16} color={COLORS.white} />
+                      )}
+                    </View>
+
+                    {/* Info */}
+                    <View style={{ flex: 1, marginLeft: 14 }}>
+                      <Text style={[
+                        styles.doseItemName,
+                        dose.taken && { textDecorationLine: 'line-through', color: COLORS.grey }
+                      ]}>
+                        {dose.medName}
+                      </Text>
+                      <Text style={styles.doseItemDetail}>{dose.label.split('— ')[1] || ''}</Text>
+                    </View>
+
+                    {/* Time chip */}
+                    <View style={[
+                      styles.doseTimeChip,
+                      dose.taken && { backgroundColor: '#E8F5E9' }
+                    ]}>
+                      <Text style={[
+                        styles.doseTimeText,
+                        dose.taken && { color: COLORS.success }
+                      ]}>
+                        {dose.time}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                ))
+              )}
+              <View style={{ height: 20 }} />
+            </ScrollView>
+          </View>
+        </View>
       </Modal>
 
       {/* Medication Management Modal */}
@@ -311,10 +438,9 @@ export default function DashboardScreen() {
                 style={styles.sheetOption}
                 onPress={() => {
                   if (!selectedMed) return;
-                  // Removal logic updated to be simpler (Backend sync would happen here)
-                  const updatedMeds = meds.filter(m => m.id !== selectedMed.id);
-                  setMeds(updatedMeds);
+                  if (!selectedMed) return;
                   setSelectedMed(null);
+                  Alert.alert('Notice', 'Medicine removal not yet synced in this demo phase.');
                 }}
               >
                 <MaterialCommunityIcons name="trash-can-outline" size={24} color={COLORS.danger} />
@@ -328,6 +454,36 @@ export default function DashboardScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* ── Prescription Image Modal ── */}
+      <Modal
+        visible={prescriptionModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPrescriptionModalOpen(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' }}>
+          <TouchableOpacity 
+            style={{ position: 'absolute', top: 50, right: 20, zIndex: 10, padding: 10, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 20 }}
+            onPress={() => setPrescriptionModalOpen(false)}
+          >
+            <MaterialCommunityIcons name="close" size={24} color={COLORS.white} />
+          </TouchableOpacity>
+          
+          {currentPrescriptionImage && (
+            <React.Fragment>
+               {/* Use the provided string as an image source. Works for our base64 data URLs. */}
+               <View style={{ width: '90%', height: '70%', borderRadius: 16, overflow: 'hidden', backgroundColor: '#fff' }}>
+                 <Image 
+                   source={{ uri: currentPrescriptionImage }} 
+                   style={{ width: '100%', height: '100%', resizeMode: 'contain' }} 
+                 />
+               </View>
+            </React.Fragment>
+          )}
+        </View>
+      </Modal>
+
     </SafeAreaView>
   );
 }
@@ -379,6 +535,17 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.35)',
   },
   progressCTAText: { fontFamily: FONTS.bold, fontSize: SIZES.sm, color: COLORS.white, letterSpacing: 0.3 },
+  tapHint: { fontFamily: FONTS.medium, fontSize: 12, color: 'rgba(255,255,255,0.65)', marginTop: 14, textAlign: 'center', letterSpacing: 0.2 },
+  todaySheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
+  sheetCloseIcon: { padding: 4, marginTop: 2 },
+  modalProgressOuter: { height: 6, backgroundColor: '#F0F2F5', borderRadius: 3, overflow: 'hidden' },
+  modalProgressInner: { height: 6, backgroundColor: COLORS.primary, borderRadius: 3 },
+  doseListItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  doseCheckCircle: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: '#D1D5DB', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.white },
+  doseItemName: { fontFamily: FONTS.bold, fontSize: 15, color: COLORS.dark },
+  doseItemDetail: { fontFamily: FONTS.medium, fontSize: 12, color: COLORS.grey, marginTop: 2 },
+  doseTimeChip: { backgroundColor: '#F0F4F4', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5 },
+  doseTimeText: { fontFamily: FONTS.bold, fontSize: 12, color: '#096661' },
   checklistContainer: { marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.2)', paddingTop: 16 },
   checklistItem: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   checklistText: { fontFamily: FONTS.medium, fontSize: SIZES.sm, color: COLORS.white },

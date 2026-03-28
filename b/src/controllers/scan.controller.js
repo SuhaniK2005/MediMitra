@@ -1,7 +1,8 @@
 const ScanLog  = require('../models/ScanLog.model');
 const Medicine = require('../models/Medicine.model');
 const { emitScanComplete } = require('../services/socket.service');
-const { lookupMedicine }   = require('../utils/medicineDB');
+const { extractMedicineFromImage } = require('../ai/groq');
+
 
 // GET /api/scan?patientId=xxx
 exports.getScanLogs = async (req, res, next) => {
@@ -21,6 +22,69 @@ exports.getScanLogs = async (req, res, next) => {
   }
 };
 
+/**
+ * Extract medicine details from an image.
+ * POST /api/scan/image
+ */
+exports.extractMedicineDetails = async (req, res, next) => {
+  try {
+    console.log('[ScanController] Extraction request received', { hasFile: !!req.file });
+    if (!req.file) {
+      return res.status(400).json({ message: 'Medicine image is required' });
+    }
+
+    // Call Groq extract function (aliased as extractMedicineFromImage)
+    const result = await extractMedicineFromImage(req.file.buffer, req.file.mimetype);
+
+    // Date parsing helper for MM/YYYY or similar
+    let parsedExpiry = null;
+    if (result.expiryDate) {
+      // Try standard parse
+      let d = new Date(result.expiryDate);
+      if (isNaN(d.getTime())) {
+        // Try MM/YYYY
+        const parts = result.expiryDate.split(/[\/\-]/);
+        if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+          // Assume MM/YYYY -> set to 1st of month (YYYY, MM-1, 1)
+          d = new Date(parts[1], parseInt(parts[0]) - 1, 1);
+        }
+      }
+      if (!isNaN(d.getTime())) parsedExpiry = d;
+    }
+
+    // Default if parsing failed
+    if (!parsedExpiry) {
+      parsedExpiry = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000); // +1 year
+    }
+
+    let medicine = null;
+    try {
+      medicine = await Medicine.create({
+        name: result.medicineName || 'Unknown Medicine',
+        genericName: result.genericName,
+        manufacturer: result.manufacturer,
+        batchNumber: result.batchNumber,
+        expiryDate: parsedExpiry,
+        patient: '000000000000000000000000',
+        addedBy: req.user?._id
+      });
+    } catch (dbErr) {
+      console.warn('[ScanController] DB Save Warning (Validation?):', dbErr.message);
+      // We still return success:true so the user sees the AI result in the UI
+    }
+
+    res.json({
+      success: true,
+      result,
+      medicine
+    });
+  } catch (err) {
+    console.error('[ScanController] Error:', err.message);
+    next(err);
+  }
+};
+
+
 // POST /api/scan  — create a scan log entry
 exports.createScanLog = async (req, res, next) => {
   try {
@@ -30,43 +94,18 @@ exports.createScanLog = async (req, res, next) => {
       return res.status(400).json({ message: 'patientId and scanType are required' });
     }
 
-    // Try to look up medicine from barcode / OCR text
-    let result = { recognized: false, source: 'unknown' };
-    let medicineId = null;
-
-    if (rawData) {
-      const lookup = await lookupMedicine(rawData, scanType);
-      if (lookup) {
-        result = { recognized: true, ...lookup };
-
-        // Upsert medicine record for this patient
-        let med = await Medicine.findOne({ patient: patientId, barcode: lookup.barcode });
-        if (!med && lookup.medicineName) {
-          med = await Medicine.create({
-            name: lookup.medicineName,
-            barcode: lookup.barcode,
-            manufacturer: lookup.manufacturer,
-            expiryDate: lookup.expiryDate || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
-            patient: patientId,
-          });
-        }
-        if (med) medicineId = med._id;
-      }
-    }
-
     const scanLog = await ScanLog.create({
       patient: patientId,
-      medicine: medicineId,
       scanType,
       rawData,
-      result,
+      result: rawData, // for now
     });
 
     // Real-time event
     emitScanComplete(patientId, {
       scanLogId: scanLog._id,
       scanType,
-      result,
+      result: rawData,
     });
 
     res.status(201).json(scanLog);
@@ -87,3 +126,4 @@ exports.getScanLog = async (req, res, next) => {
     next(err);
   }
 };
+

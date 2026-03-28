@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Animated, Dimensions, Image } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
@@ -33,13 +35,44 @@ export default function SplashScreen() {
   const textFade = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.sequence([
-      Animated.spring(logoScale, { toValue: 1, tension: 60, friction: 7, useNativeDriver: true }),
-      Animated.timing(textFade, { toValue: 1, duration: 600, useNativeDriver: true }),
-    ]).start();
-    const timer = setTimeout(() => navigation.replace('RoleSelect'), 2800);
-    return () => clearTimeout(timer);
-  }, []);
+    const checkAuth = async () => {
+      Animated.sequence([
+        Animated.spring(logoScale, { toValue: 1, tension: 60, friction: 7, useNativeDriver: true }),
+        Animated.timing(textFade, { toValue: 1, duration: 600, useNativeDriver: true }),
+      ]).start();
+
+      try {
+        // Branding delay
+        await new Promise(resolve => setTimeout(resolve, 2200));
+
+        // Check for existing session
+        const token = await AsyncStorage.getItem('userToken');
+        const role = await AsyncStorage.getItem('currentRole');
+
+        if (token && role) {
+          // If already logged in, go to respective dashboard directly 
+          // to prevent frustration on reloads/crashes
+          if (role === 'patient') {
+            navigation.replace('PatientDashboard');
+          } else if (role === 'guardian') {
+            navigation.replace('GuardianDashboard');
+          } else if (role === 'shopkeeper') {
+            navigation.replace('ShopkeeperTabs');
+          } else {
+            navigation.replace('LanguageSelection');
+          }
+        } else {
+          // New user or logged out: Follow the full onboarding flow
+          navigation.replace('LanguageSelection');
+        }
+      } catch (err) {
+        console.error('Splash Transition Error:', err);
+        navigation.replace('LanguageSelection');
+      }
+    };
+
+    checkAuth();
+  }, [logoScale, textFade, navigation]);
 
   return (
     <View style={styles.container}>
@@ -48,14 +81,19 @@ export default function SplashScreen() {
         colors={[COLORS.primary, COLORS.primaryDark]}
         style={StyleSheet.absoluteFill}
       />
-      
+
       <View style={{ alignItems: 'center', justifyContent: 'center' }}>
         <Animated.View style={[styles.logoContainer, { transform: [{ scale: logoScale }] }]}>
-          <Text style={styles.emoji}>🌉💊</Text>
+          <Image
+            source={require('../../assets/logo.jpeg')}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
         </Animated.View>
+
         <Animated.View style={{ opacity: textFade, alignItems: 'center' }}>
           <Text style={styles.appName}>MediMitra</Text>
-          <Text style={styles.tagline}>Your medicine care, every moment</Text>
+          <Text style={styles.tagline}>Scan.Track.Stay Safe.</Text>
         </Animated.View>
       </View>
 
@@ -73,16 +111,22 @@ const styles = StyleSheet.create({
   logoContainer: {
     width: 120,
     height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 24,
+    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 30,
     elevation: 10,
     shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 15,
   },
-  emoji: { fontSize: 52 },
+  logoImage: {
+    width: 110,
+    height: 110,
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
   appName: {
+
     fontFamily: FONTS.bold,
     fontSize: 44,
     color: COLORS.white,

@@ -1,4 +1,12 @@
-const { io } = require('../../index');
+let io;
+
+/**
+ * Initializes the socket service with the given io instance.
+ * @param {object} ioInstance - The Socket.io server instance.
+ */
+const init = (ioInstance) => {
+  io = ioInstance;
+};
 
 /**
  * Centralised Socket.io emit helpers.
@@ -11,6 +19,7 @@ const { io } = require('../../index');
  * @param {object} payload - Data to send
  */
 const emitGlobal = (event, payload) => {
+  if (!io) return console.warn('[Socket] Attempted to emit before init');
   io.emit(event, payload);
 };
 
@@ -22,6 +31,7 @@ const emitGlobal = (event, payload) => {
  * @param {object} payload
  */
 const emitToPatient = (patientId, event, payload) => {
+  if (!io) return console.warn('[Socket] Attempted to emit before init');
   io.to(`patient_${patientId}`).emit(event, payload);
 };
 
@@ -40,6 +50,7 @@ const emitDoseReminder = (patientId, data) =>
   emitToPatient(patientId, 'dose_reminder', data);
 
 module.exports = {
+  init,
   emitGlobal,
   emitToPatient,
   emitScanComplete,
@@ -47,3 +58,4 @@ module.exports = {
   emitExpiryAlert,
   emitDoseReminder,
 };
+

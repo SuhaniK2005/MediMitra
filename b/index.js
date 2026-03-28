@@ -5,6 +5,7 @@ const app = require('./src/app');
 const connectDB = require('./src/config/db');
 
 // ── Services that need io ──────────────────────────────────────────────────────
+const { init: initSocket } = require('./src/services/socket.service');
 const { startExpiryCron } = require('./src/services/expiry.service');
 
 const server = http.createServer(app);
@@ -16,6 +17,9 @@ const io = new Server(server, {
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
   },
 });
+
+// Initialize socket service (avoids circular dependency)
+initSocket(io);
 
 io.on('connection', (socket) => {
   console.log(`[Socket] Client connected: ${socket.id}`);
@@ -30,15 +34,22 @@ io.on('connection', (socket) => {
   });
 });
 
-// Export io so controllers / services can emit events
-module.exports = { io };
-
 // ── Boot ──────────────────────────────────────────────────────────────────────
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
 connectDB().then(() => {
-  server.listen(PORT, () => {
-    console.log(`[Server] Running on port ${PORT}`);
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`[Server] Running on port ${PORT} (All Interfaces)`);
     startExpiryCron(io); // start background cron after DB connects
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`\n❌ Port ${PORT} is already in use!`);
+      console.error('➡️  Run: taskkill /F /IM node.exe /T   (then restart)\n');
+      process.exit(1); // Clean exit so nodemon doesn't loop
+    } else {
+      throw err;
+    }
   });
 });

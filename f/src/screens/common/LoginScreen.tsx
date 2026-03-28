@@ -64,9 +64,9 @@ export default function LoginScreen() {
         <Text style={styles.label}>📱 Phone Number</Text>
         <TextInput
           style={styles.input}
-          placeholder="+91 9876543210"
+          placeholder="Enter your email / phone no."
           placeholderTextColor={COLORS.grey}
-          keyboardType="phone-pad"
+          autoCapitalize="none"
           value={phone}
           onChangeText={setPhone}
           maxLength={13}

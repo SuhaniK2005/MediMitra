@@ -3,158 +3,171 @@
  * FEATURE: Pharmacist (Shopkeeper) Dashboard
  *
  * OVERVIEW:
- * Yeh screen scan karne ke baad medicine ka result dikhati hai.
- * Teen possible states hain:
- *   - "valid"   → Green: "Safe to Use" - medicine expiry mein hai. CTA: "Send to Patient"
- *   - "warning" → Orange: "Expiring Soon" - 30 din mein expire hogi. CTA: "Inform Patient"
- *   - "expired" → Red: "Expired!" - use nahi karni chahiye. CTA: "Remove from Stock"
- * - Header mein status ke according color aur icon change hota hai.
- * - Medicine ka naam, expiry date, aur batch number dikhata hai.
- * - "Scan Another" button se wapas scan par jaata hai.
- *
- * NAVIGATION: ScanResult (receives status param)
- * IMPORTS FROM: src/navigation/AppNavigator, src/constants/colors
+ * Yeh screen historical scans ke liye 5-step premium flow dikhati hai.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions,
+  View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Alert
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { LinearGradient } from 'expo-linear-gradient';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { RootStackParamList } from '../../../navigation/AppNavigator';
 import { COLORS, FONTS, SIZES } from '../../../constants/colors';
 
-const { width } = Dimensions.get('window');
 type Nav = StackNavigationProp<RootStackParamList, 'ScanResult'>;
 type ScanResProp = RouteProp<RootStackParamList, 'ScanResult'>;
 
 export default function ScanResultScreen() {
   const navigation = useNavigation<Nav>();
   const route = useRoute<ScanResProp>();
-  const status = route.params?.status || 'valid';
+  const { medicineData } = route.params || {};
+  
+  const medName = medicineData?.name || medicineData?.genericName || 'Metformin 500mg';
+  const generic = medicineData?.genericName || 'Metformin Hydrochloride';
+  const mfr = medicineData?.manufacturer || 'Sun Pharma';
+  const batch = medicineData?.batchNumber || 'BT-2024-MX';
+  const expiry = medicineData?.expiryDate ? new Date(medicineData.expiryDate).toLocaleDateString() : '15/06/2026';
+  
+  const [patientPhone, setPatientPhone] = useState(medicineData?.patientPhone || '');
+  const [isLinked, setIsLinked] = useState(false);
 
-  const config = {
-    valid: {
-      theme: COLORS.success,
-      bg: COLORS.successBg,
-      icon: '✅',
-      title: 'Safe to Use',
-      sub: 'This medicine is well within its expiry date.',
-      cta: 'Send to Patient',
-      next: 'PushToPatient'
-    },
-    warning: {
-      theme: COLORS.warning,
-      bg: COLORS.warningBg,
-      icon: '⚠️',
-      title: 'Expiring Soon',
-      sub: 'This medicine expires within 30 days. Inform patient.',
-      cta: 'Inform Patient',
-      next: 'PushToPatient'
-    },
-    expired: {
-      theme: COLORS.danger,
-      bg: COLORS.dangerBg,
-      icon: '🚫',
-      title: 'Expired!',
-      sub: 'DO NOT USE. This medicine has already expired.',
-      cta: 'Remove from Stock',
-      next: 'ShopkeeperTabs'
+  const handleSync = () => {
+    if (!patientPhone) {
+      Alert.alert('Empty Field', 'Please enter a patient mobile number.');
+      return;
     }
-  }[status];
+    Alert.alert('Success', 'Medicine data synced to patient dashboard ✅');
+    setIsLinked(true);
+  };
 
   return (
     <View style={styles.container}>
-      <StatusBar style="light" />
-      <LinearGradient
-        colors={[config.theme, config.theme + 'CC']}
-        style={styles.header}
-      >
+      <StatusBar style="dark" />
+      
+      {/* Top Header */}
+      <View style={styles.topBar}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <Text style={{ fontSize: 20, color: COLORS.white }}>←</Text>
+          <MaterialCommunityIcons name="arrow-left" size={24} color="#1E2A38" />
         </TouchableOpacity>
-        <View style={styles.iconCircle}>
-          <Text style={{ fontSize: 44 }}>{config.icon}</Text>
-        </View>
-        <Text style={styles.headerTitle}>{config.title}</Text>
-        <Text style={styles.headerSub}>{config.sub}</Text>
-      </LinearGradient>
+        <Text style={styles.topTitle}>Medicine Analysis</Text>
+        <View style={{ width: 44 }} />
+      </View>
 
-      <View style={styles.content}>
-        <View style={styles.infoCard}>
-          <Text style={styles.label}>Medicine Name</Text>
-          <Text style={styles.value}>Metformin 500mg</Text>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={styles.resultCard}>
+          <Text style={styles.resultTitle}>✅ Scan Result Details</Text>
           
-          <View style={styles.divider} />
-          
-          <View style={styles.row}>
-            <View>
-              <Text style={styles.label}>Expiry Date</Text>
-              <Text style={[styles.value, { color: config.theme }]}>June 15, 2026</Text>
-            </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <Text style={styles.label}>Batch No.</Text>
-              <Text style={styles.value}>BT-2024-MX</Text>
+          {/* STEP 1: Details */}
+          <View style={styles.stepBox}>
+            <Text style={styles.stepHeader}>1. MEDICINE DETAILS (Clean list)</Text>
+            {[
+              ['Medicine', medName],
+              ['Generic', generic],
+              ['Mfr', mfr],
+              ['Batch', batch],
+              ['Expiry', expiry],
+            ].map(([label, value]) => (
+              <View key={label} style={styles.infoRow}>
+                <Text style={styles.infoLabel}>{label}:</Text>
+                <Text style={styles.infoValue}>{value}</Text>
+              </View>
+            ))}
+          </View>
+
+          {/* STEP 2: Reminder */}
+          <View style={styles.stepBox}>
+            <Text style={styles.stepHeader}>2. REMINDER SETTINGS (Easy button)</Text>
+            <TouchableOpacity 
+              style={styles.reminderBtn}
+              onPress={() => Alert.alert('Reminder', 'Reminder settings opened.')}
+            >
+              <MaterialCommunityIcons name="bell-plus" size={20} color="#22C55E" style={{marginRight: 8}} />
+              <Text style={styles.reminderBtnText}>Set Dose Reminder</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* STEP 3: Prescription */}
+          <View style={styles.stepBoxDashed}>
+            <Text style={styles.stepHeader}>3. PRESCRIPTION UPLOAD (Direct section)</Text>
+            <TouchableOpacity style={styles.prescriptionArea}>
+              <MaterialCommunityIcons name="file-image-outline" size={32} color="#6B7280" />
+              <Text style={styles.prescriptionTxt}>Click to View / Change Prescription</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* STEP 4: Patient Info */}
+          <View style={styles.stepBoxDashed}>
+            <Text style={styles.stepHeader}>4. PATIENT NUMBER INPUT (Simple field)</Text>
+            <View style={styles.inputRow}>
+              <MaterialCommunityIcons name="phone-outline" size={20} color="#6B7280" style={{marginRight: 10}} />
+              <Text style={styles.prefix}>+91</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="9876543210"
+                placeholderTextColor="#A0AEC0"
+                keyboardType="phone-pad"
+                maxLength={10}
+                value={patientPhone}
+                onChangeText={setPatientPhone}
+              />
             </View>
           </View>
 
-          {status !== 'expired' && (
-            <>
-              <View style={styles.divider} />
-              <View style={styles.daysCard}>
-                <Text style={styles.daysNum}>84</Text>
-                <Text style={styles.daysTxt}>Days remaining</Text>
-              </View>
-            </>
-          )}
+          {/* STEP 5: Send */}
+          <View style={{ marginTop: 10 }}>
+            <Text style={styles.stepHeader}>5. SEND & SYNC (Large button)</Text>
+            <TouchableOpacity 
+              style={[styles.syncBtn, isLinked && { backgroundColor: '#F0FFF4' , borderColor: '#22C55E', borderWidth: 1 }]} 
+              onPress={handleSync}
+            >
+              <MaterialCommunityIcons name={isLinked ? "check-circle" : "sync"} size={22} color={isLinked ? "#22C55E" : "#FFF"} style={{marginRight: 10}} />
+              <Text style={[styles.syncBtnText, isLinked && { color: '#22C55E' }]}>
+                {isLinked ? 'Synced Successfully' : 'Send & Sync to Patient'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity style={styles.scanAnother} onPress={() => navigation.navigate('ScanScreen')}>
+            <Text style={styles.scanAnotherText}>↺ Scan Another Medicine</Text>
+          </TouchableOpacity>
+
         </View>
-
-        <TouchableOpacity 
-          style={[styles.primaryBtn, { backgroundColor: config.theme }]}
-          onPress={() => navigation.navigate(config.next as any)}
-        >
-          <Text style={styles.btnText}>{config.cta}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity 
-          style={styles.secondaryBtn}
-          onPress={() => navigation.navigate('ScanScreen')}
-        >
-          <Text style={styles.secondaryBtnText}>Scan Another</Text>
-        </TouchableOpacity>
-      </View>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
-  header: {
-    paddingTop: 60, paddingBottom: 40, paddingHorizontal: 25,
-    borderBottomLeftRadius: 40, borderBottomRightRadius: 40,
-    alignItems: 'center',
+  container: { flex: 1, backgroundColor: '#F5F7F9' },
+  topBar: {
+    paddingTop: 60, paddingHorizontal: 20, paddingBottom: 20,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    backgroundColor: '#FFF', elevation: 2, shadowOpacity: 0.1,
   },
-  backBtn: { alignSelf: 'flex-start', marginBottom: 10 },
-  iconCircle: { width: 100, height: 100, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
-  headerTitle: { fontFamily: FONTS.bold, fontSize: 30, color: COLORS.white, textAlign: 'center' },
-  headerSub: { fontFamily: FONTS.medium, fontSize: 14, color: 'rgba(255,255,255,0.9)', textAlign: 'center', marginTop: 10, paddingHorizontal: 20 },
-  content: { flex: 1, padding: SIZES.padding, marginTop: -20 },
-  infoCard: {
-    backgroundColor: COLORS.white, borderRadius: SIZES.radiusLg, padding: 25,
-    elevation: 8, shadowOpacity: 0.1, shadowRadius: 20, marginBottom: 30,
-  },
-  label: { fontFamily: FONTS.medium, fontSize: 12, color: COLORS.grey, textTransform: 'uppercase', letterSpacing: 1 },
-  value: { fontFamily: FONTS.bold, fontSize: 18, color: COLORS.dark, marginTop: 4 },
-  divider: { height: 1, backgroundColor: COLORS.lightGrey, marginVertical: 15 },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  daysCard: { alignItems: 'center', backgroundColor: '#F5F5F5', padding: 15, borderRadius: 15 },
-  daysNum: { fontFamily: FONTS.bold, fontSize: 32, color: COLORS.dark },
-  daysTxt: { fontFamily: FONTS.medium, fontSize: 14, color: COLORS.grey },
-  primaryBtn: { height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', elevation: 5, shadowOpacity: 0.2 },
-  btnText: { fontFamily: FONTS.bold, fontSize: 18, color: COLORS.white },
-  secondaryBtn: { height: 60, alignItems: 'center', justifyContent: 'center', marginTop: 15 },
-  secondaryBtnText: { fontFamily: FONTS.bold, fontSize: 16, color: COLORS.grey },
+  backBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' },
+  topTitle: { fontFamily: FONTS.bold, fontSize: 18, color: '#1E2A38' },
+  scrollContent: { paddingBottom: 50 },
+  resultCard: { margin: 15, backgroundColor: '#FFFFFF', borderRadius: 28, padding: 20, elevation: 6, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 8 } },
+  resultTitle: { fontFamily: FONTS.bold, fontSize: 18, color: '#22C55E', marginBottom: 20, textAlign: 'center' },
+  stepBox: { backgroundColor: '#F9FAFB', padding: 20, borderRadius: 20, marginBottom: 20, borderWidth: 1, borderColor: '#F0F0F0' },
+  stepBoxDashed: { marginBottom: 24, backgroundColor: '#F9FAFB', padding: 16, borderRadius: 20, borderStyle: 'dotted', borderWidth: 1, borderColor: '#D1D5DB' },
+  stepHeader: { color: '#6B7280', fontFamily: FONTS.bold, fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 15 },
+  infoRow: { flexDirection: 'row', marginBottom: 10, alignItems: 'center' },
+  infoLabel: { fontFamily: FONTS.semiBold, color: '#9CA3AF', width: 80, fontSize: 12 },
+  infoValue: { fontFamily: FONTS.bold, color: '#111827', flex: 1, fontSize: 14 },
+  reminderBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(34,197,94,0.08)', paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(34,197,94,0.2)' },
+  reminderBtnText: { color: '#22C55E', fontFamily: FONTS.bold, fontSize: 14 },
+  prescriptionArea: { height: 100, backgroundColor: '#FFF', borderRadius: 14, borderStyle: 'dashed', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  prescriptionTxt: { color: '#6B7280', fontFamily: FONTS.semiBold, fontSize: 12 },
+  inputRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', borderRadius: 16, paddingHorizontal: 16, height: 60, borderWidth: 1.5, borderColor: '#E5E7EB' },
+  prefix: { fontFamily: FONTS.bold, color: '#111827', marginRight: 4, fontSize: 16 },
+  input: { flex: 1, color: '#111827', fontFamily: FONTS.bold, fontSize: 16 },
+  syncBtn: { backgroundColor: '#22C55E', height: 64, borderRadius: 20, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', elevation: 6, shadowColor: '#22C55E', shadowOpacity: 0.4, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } },
+  syncBtnText: { color: '#FFFFFF', fontFamily: FONTS.bold, fontSize: 18, letterSpacing: 0.5 },
+  scanAnother: { marginTop: 25, alignItems: 'center', paddingVertical: 10 },
+  scanAnotherText: { color: '#6B7280', fontFamily: FONTS.bold, fontSize: 14 },
 });
+

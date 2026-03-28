@@ -2,9 +2,9 @@
 
 export const COLORS = {
   // Primary Premium Teals
-  primary: '#21BAB1',
-  primaryDark: '#0F8A83',
-  primaryLight: '#B2EFE9',
+  primary: '#1FAF8B',
+  primaryDark: '#0D8A72',
+  primaryLight: '#E0F2F1',
   tealLight: '#E0F7F6',
   
   // Mint Gradients

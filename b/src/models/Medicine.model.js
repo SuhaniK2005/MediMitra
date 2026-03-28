@@ -22,11 +22,12 @@ const medicineSchema = new mongoose.Schema(
     expiryDate:   { type: Date, required: true },
 
     doseSchedule: { type: doseScheduleSchema, default: () => ({}) },
+    prescriptionUrl: { type: String, trim: true },
     stockCount:   { type: Number, default: 0, min: 0 },
     lowStockThreshold: { type: Number, default: 5 },
 
-    patient:    { type: mongoose.Schema.Types.ObjectId, ref: 'Patient', required: true },
-    addedBy:    { type: mongoose.Schema.Types.ObjectId, ref: 'Patient' }, // shopkeeper/guardian ref
+    patient:    { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    addedBy:    { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // shopkeeper/guardian ref
 
     alertSent:      { type: Boolean, default: false }, // low-stock SMS sent
     expiryAlertSent:{ type: Boolean, default: false }, // expiry SMS sent
